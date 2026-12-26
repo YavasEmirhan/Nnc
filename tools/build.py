@@ -3,7 +3,7 @@ import json,math,pathlib,html
 R=pathlib.Path(__file__).resolve().parent.parent
 URL='https://yavasemirhan.github.io/Nnc/'
 META=json.loads((R/'content/meta.json').read_text())
-V='2'
+V='3'
 MAIL='hello@navynightcreative.com';TEL='+1 (630) 287-8623';TELH='tel:+16302878623'
 NAV=[('Services','services.html'),('Digital Solutions','digital-solutions.html'),('Projects','projects.html'),('References','references.html'),('About','about.html'),('Blog','blog.html')]
 SOC=[('Instagram','https://www.instagram.com/navynightcreative/'),('TikTok','https://www.tiktok.com/@navy.night.creativ'),('X','https://x.com/navynightagency'),('Facebook','https://www.facebook.com/profile.php?id=61594070276539')]
@@ -43,10 +43,12 @@ def band(h='Tell us your project, we’ll listen.'):
 # ---------- home ----------
 say=lambda n:f'<b><span>Ideas</span></b><b><span>with{"<span class=out>out</span>" if n else ""}</span></b><b><span>direction.</span></b>'
 ft=f'<p><strong>One partner. Every marketing need.</strong>Social media, production, branding, websites and ads, from one Chicago team.</p><a class="go" href="#contact">Start a project</a><a class="u tel" href="{TELH}">{TEL}</a>'
+import re
+ftl=re.sub(r'<a ([^>]*?) ?href="[^"]*"',r'<span \1',ft).replace('</a>','</span>')
 hero=f'''<section class="hero duo"><h1 class="sr">Ideas with direction. Navy Night Creative, a creative agency in Chicago.</h1>
 <div class="big say" aria-hidden="true">{say(1)}</div>
-<div class="lit" aria-hidden="true"><div class="big say">{say(0)}</div></div>
-<img class="lh" src="assets/lighthouse.svg" alt="" width="125" height="461"><div class="ft">{ft}</div></section>'''
+<div class="ft">{ft}</div><div class="lit" aria-hidden="true"><div class="big say">{say(0)}</div><div class="ft">{ftl}</div></div>
+<img class="lh" src="assets/lighthouse.svg" alt="" width="125" height="461"></section>'''
 worry='<section class="worry" id="services"><div class="hd"><h2>What keeps you up at night?</h2><p class="lede">Pick the one that sounds familiar. We have a team for it.</p></div>'+''.join(
  f'<a class="wr" href="services.html#{s["id"]}"><span class="a"><b>{e(s["worry"])}</b><i>{e(s["name"])}</i></span><span class="b" aria-hidden="true"><b>{e(s["name"])}</b><i>{e(s["short"])}</i></span></a>' for s in W)+'</section>'
 STEPS=[('Discover','Goals and current situation|Audience and competitors|Channel audit'),('Navigate','Research|Positioning|A practical growth path'),('Narrate','Brand voice|Messaging|Story'),('Create','Design and content|Photography and video|Print'),('Deliver','Publishing and launch|Campaign setup|Final files and hand-off'),('Improve','Reporting|Performance analysis|Next-step plan')]
