@@ -16,7 +16,7 @@ if(hero){
   lx=W*(small?.815:.862);ly=small?H*.635:r.top-h.top+r.height*.53;
   const w=$('.say b:nth-child(2) span',hero).getBoundingClientRect(),gap=Math.max(60,lx-(w.right-h.left));
   if(small){const at=(x,y)=>{const g=Math.atan2(y-ly,x-lx)/D;return g<0?g+360:g},T=r.top-h.top,A=at(w.left-h.left,T+r.height),B=at(w.right-h.left,T);rest=(A+B)/2;half=Math.min(30,Math.abs(B-A)/2+4)}
-  else{half=Math.min(17,Math.max(9,Math.atan(fs*.47/gap)/D));rest=180}L=Math.hypot(W,H)*1.6;
+  else{half=Math.min(17,Math.max(10.5,Math.atan(fs*.47/gap)/D));rest=180}L=Math.hypot(W,H)*1.6;
   hero.style.setProperty('--lx',lx+'px');hero.style.setProperty('--ly',ly+'px')};
  const draw=()=>{lit.style.clipPath=beam(lx,ly,a,half,L,7);hero.style.setProperty('--out',1)};
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;

@@ -3,7 +3,7 @@ import json,math,pathlib,html
 R=pathlib.Path(__file__).resolve().parent.parent
 URL='https://yavasemirhan.github.io/Nnc/'
 META=json.loads((R/'content/meta.json').read_text())
-V='3'
+V='4'
 MAIL='hello@navynightcreative.com';TEL='+1 (630) 287-8623';TELH='tel:+16302878623'
 NAV=[('Services','services.html'),('Digital Solutions','digital-solutions.html'),('Projects','projects.html'),('References','references.html'),('About','about.html'),('Blog','blog.html')]
 SOC=[('Instagram','https://www.instagram.com/navynightcreative/'),('TikTok','https://www.tiktok.com/@navy.night.creativ'),('X','https://x.com/navynightagency'),('Facebook','https://www.facebook.com/profile.php?id=61594070276539')]
