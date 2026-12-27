@@ -11,7 +11,7 @@ const spring=w=>({x:0,v:0,t:0,step(d){const a=w*w*(this.t-this.x)-2*w*this.v;thi
 /* one clock for both sections, it sleeps when neither is on screen */
 const jobsOn=new Set();let raf=0,last=0;
 const tick=t=>{const d=Math.min(.05,(t-last)/1000||.016);last=t;const n=Math.ceil(d/.009);jobsOn.forEach(f=>f(d/n,n,t/1000));raf=jobsOn.size?requestAnimationFrame(tick):0};
-const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e[0].isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'12% 0px'}).observe(el);
+const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e.at(-1).isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'12% 0px'}).observe(el);
 
 /* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
 const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');

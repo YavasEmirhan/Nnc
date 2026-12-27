@@ -51,7 +51,7 @@ const set=o=>{if(o===open)return;open=o;from=k;t0=performance.now();film.classLi
 play.onclick=()=>set(!open);close.onclick=()=>set(false);addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 if(!calm)hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=(e.clientX/W-.5)*10;my=(e.clientY/H-.5)*18;run()});
 let wasTall=tall.matches;addEventListener('resize',()=>{size();if(wasTall!==tall.matches){wasTall=tall.matches;load()}});size();load();if(!calm){riseT=performance.now()+250;run()}
-new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(calm||open||!on)return;vis?on.play().catch(()=>{}):on.pause()}).observe(film);
+new IntersectionObserver(e=>{vis=e.at(-1).isIntersecting;if(calm||open||!on)return;vis?on.play().catch(()=>{}):on.pause()}).observe(film);
 
 /* ---------- slogan: the letters are windows onto a night sky with falling stars. Drawn live, so it is sharp at any size and never loops ---------- */
 (()=>{const box=$('.say'),c=box.querySelector('canvas'),g=c.getContext('2d'),mk=()=>document.createElement('canvas'),mask=mk(),rim=mk(),base0=mk(),ONE=['Ideas with direction.'],TWO=['Ideas','with direction.'];
@@ -94,6 +94,6 @@ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(calm||open||!on)return;v
   /* a thin rim without stars keeps the letter edges clean */
   g.globalCompositeOperation='source-atop';g.drawImage(rim,0,0)};
  const loop=t=>{if(!on){last=0;return}if(last)T+=Math.min(.1,(t-last)/1000);last=t;draw();requestAnimationFrame(loop)};
- const go=()=>{fit();addEventListener('resize',fit);if(calm)return;new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else on=v}).observe(box);requestAnimationFrame(loop)};
+ const go=()=>{fit();addEventListener('resize',fit);if(calm)return;new IntersectionObserver(e=>{const v=e.at(-1).isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else on=v}).observe(box);requestAnimationFrame(loop)};
  (document.fonts?document.fonts.load(FONT(60),'Ideas'):Promise.resolve()).then(go,go)})();
 })();

@@ -10,7 +10,16 @@ let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false
 const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
 const cam=(el,u,v,s,x,y)=>{const w=iw*s,h=ih*s,X=w>=W?cl(x-u*w,W-w,0):x-u*w,Y=h>=H?cl(y-v*h,H-h,0):y-v*h;el.style.transform=`translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;return{X,Y,w,h,at:(a,b)=>[X+a*w,Y+b*h]}};
-const stars=Array.from({length:30},()=>[rnd(),rnd()*.3,rnd()*TAU,.6+rnd()*1.4,.45+rnd()*.7]);
+/* the real stars of the picture, lifted out of it. The sky turns slowly round a point far below the horizon; what leaves on one side comes back on the other */
+const PY=1.75,sky=(()=>{const b=atob(window.SKY||''),n=b.length/6,c=(i,k)=>b.charCodeAt(i*6+k);return Array.from({length:n},(_,i)=>{const X=(c(i,0)*256+c(i,1))/65535-.5,Y=(c(i,2)*256+c(i,3))/131070*.5625,R=Math.hypot(X,PY-Y);return[R,Math.atan2(X,PY-Y),2*Math.asin(.5/R),c(i,4)/51,c(i,5)/255,rnd()*TAU,.7+rnd()*2]})})();
+let spin=0,fall=null,nextFall=4;
+const starAt=(cc,q)=>{let a=q[1]+spin;const h=q[2]/2;a=((a+h)%q[2]+q[2])%q[2]-h;return[.5+q[0]*Math.sin(a),(PY-q[0]*Math.cos(a))/.5625]};
+const LV=9,stars=(g,cc,al,d)=>{const k=cc.w/2720,B=Array.from({length:LV},()=>[]);
+ for(const q of sky){const[u,v]=starAt(cc,q),f=soft(cl((.3435-v)/.05));if(f<=0)continue;const[x,y]=cc.at(u,v);if(x<-3||x>W+3||y<-3)continue;let r=q[3]*k*1.12,a=q[4]*f*(.72+.28*Math.sin(clock*q[6]+q[5]));if(r<.6){a*=r*r/.36;r=.6}const i=Math.min(LV-1,Math.floor(a*LV*1.15));if(a>.03)B[i].push(x,y,r)}
+ B.forEach((v,i)=>{if(!v.length)return;g.fillStyle=`rgba(226,236,248,${((i+.6)/LV*al).toFixed(3)})`;g.beginPath();for(let j=0;j<v.length;j+=3){g.moveTo(v[j]+v[j+2],v[j+1]);g.arc(v[j],v[j+1],v[j+2],0,TAU)}g.fill()});
+ /* once in a while a shooting star */
+ if(al>=1){if(!fall&&(nextFall-=d)<0)fall={u:.08+rnd()*.7,v:.03+rnd()*.12,a:.28+rnd()*.3,s:rnd()<.5?-1:1,p:0};
+  if(fall){fall.p+=d/.95;const p=fall.p,L=cc.w*.085,go=cc.w*.2*out(Math.min(1,p)),[x0,y0]=cc.at(fall.u,fall.v),cx=Math.cos(fall.a)*fall.s,cy=Math.sin(fall.a),x=x0+cx*go,y=y0+cy*go,l=L*Math.sin(Math.PI*cl(p*.9+.1)),gr=g.createLinearGradient(x,y,x-cx*l,y-cy*l),a=Math.sin(Math.PI*cl(p))*.85;gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(190,215,245,0)');g.strokeStyle=gr;g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x-cx*l,y-cy*l);g.stroke();if(p>=1){fall=null;nextFall=7+rnd()*7}}}};
 /* ---- the orbit ---- */
 /* like the rings of Saturn: no line anywhere. A flat disc of fine dust, thicker and thinner by turns, seen from the side, with single grains in front of it */
 const BANDS=[[.80,.865,.12,.34],[.872,.925,.2,.55],[.932,.992,.36,1],[1.012,1.062,.24,.75],[1.068,1.1,.08,.4]];
@@ -62,11 +71,11 @@ const spark=(x,y,r,a)=>{gf.save();gf.globalCompositeOperation='lighter';gf.globa
 /* ---- one frame ---- */
 const show=(e,v)=>{e.style.opacity=v;e.style.visibility=v>0?'visible':'hidden'};
 const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)});
- const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2.05)/.62,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.6,5.2)));
+ const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2)/.5,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.6,5.2)));
  if(still<1){const at=[.5,.62,near,x+jx+sx*5*(near>1.02?1:0),(H-ih)/2+.62*ih+jy];cam(film,...at);show(film,t>0?1:0);show(rock,t<.4?1:0);cam(rock,...at)}else{show(film,0);show(rock,0)}
  show(top,still);show(shaft,t>=F-.2?1:0);shaft.style.opacity=still;
  if(t>F-.3){const k=mix(1,1.012,soft(ph(t,F+.4,F+2.4))),cc=cam(top,.5,LT,k,tx+sx*3,Ty+sy*2);cam(shaft,.5,LT,k,tx+sx*3,Ty+sy*2);
-  if(still>=1){gb.fillStyle='#fff';stars.forEach(([u,v,p,w,z])=>{if(u>.43&&u<.57)return;const[x,y]=cc.at(u,v),a=Math.max(0,Math.sin(clock*w+p));gb.globalAlpha=a*a*.7;gb.beginPath();gb.arc(x,y,z*iw/1500,0,TAU);gb.fill()});gb.globalAlpha=1}
+  spin+=d*.0022*soft(ph(t,F+.3,F+2.2));if(still>0)stars(gb,cc,still,d);
   /* the lamp turns once all the way round and shows the orbit as it passes, then it rests on the first step */
   const sweep=io(ph(t,...T.ring)),grow=ph(t,T.ring[0],T.ring[0]+.3),txt=ph(t,...T.text);
   if(grow>0){const o=orbitAt(cc),i=Math.floor(pos+1e-6),f=soft(cl(pos-i)),p0=o.p(ang(i%6)[0]),p1=o.p(ang((i+1)%6)[0]);let la=SLOT,bx=mix(p0[0],p1[0],f),by=mix(p0[1],p1[1],f),wd=1;
@@ -82,7 +91,7 @@ const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W
 /* ---- time and scroll ---- */
 let asked=false;
 const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
- if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;film.pause();film.currentTime=0}
+ if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;spin=0;fall=null;nextFall=4;film.pause();film.currentTime=0}
   const fast=p>.32;if(run&&t<F){/* look for the end first: asking a finished film to play would start it again */if(film.ended||film.currentTime>F-.06)t=F;else if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime))}
   else if(run&&t<T.end)t=Math.min(T.end,t+d*(fast?3.2:1))}
  const f=cl((p-.4)/.62,0,btn.length-1),i=Math.floor(f);want=Math.min(btn.length-1,i+soft(cl((f-i-.22)/.56)));if(t<T.text[0])want=0;
@@ -91,12 +100,12 @@ const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();return}const d=last
 btn.forEach((b,i)=>{b.onclick=()=>{if(calm)return;const y=proc.getBoundingClientRect().top+scrollY;scrollTo({top:y+H*(.4+.62*i),behavior:'smooth'})};b.onfocus=()=>{if(b.matches(':focus-visible')&&!calm){t=T.end;run=true;b.onclick()}}});
 /* without the film the scene goes straight to the lamp */
 const miss=go=>{t=F;go()};
-const load=()=>{const im=$$('img[data-src]',deep);im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{if(calm)return;const go=()=>{ready=true};if(film.readyState>3)go();else if(film.error)miss(go);else{film.addEventListener('error',()=>miss(go),{once:true});film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,9000)}});if(!calm){film.muted=true;film.preload='auto';film.src=film.dataset.src}};
+const load=()=>{const im=$$('img[data-src]',deep);if(calm)im.forEach(i=>{if(i.dataset.calm)i.dataset.src=i.dataset.calm});im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{if(calm)return;const go=()=>{ready=true};if(film.readyState>3)go();else if(film.error)miss(go);else{film.addEventListener('error',()=>miss(go),{once:true});film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,9000)}});if(!calm){film.muted=true;film.preload='auto';film.src=film.dataset.src}};
 const measure=()=>{btn.forEach(b=>{b.w=b.offsetWidth});room=Math.max(...det.map(d=>d.offsetTop+d.offsetHeight))*1.1+H*.035};
 size();measure();document.fonts&&document.fonts.ready.then(measure);
 if(calm){load();const c=cam(top,.5,LT,1,small?W*.2:W/2,(H-ih)/2+LT*ih);shaft.style.visibility='hidden';return}
 let lw=innerWidth;addEventListener('resize',()=>{if(small&&innerWidth===lw)return;lw=innerWidth;size();measure()});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();load()}},{rootMargin:'160% 0px'}).observe(proc);
-new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'4% 0px'}).observe(proc);
+new IntersectionObserver((e,o)=>{if(e.at(-1).isIntersecting){o.disconnect();load()}},{rootMargin:'160% 0px'}).observe(proc);
+new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'4% 0px'}).observe(proc);
 })();
