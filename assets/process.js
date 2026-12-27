@@ -1,73 +1,93 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],proc=$('.proc');if(!proc)return;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,deep=$('.deep'),wide=$('.cam.w'),top=$('.cam.t'),shaft=$('.cam.s'),tower=$('.tower'),clip=$('.clip'),lit=$('.tower .burn'),foot=$('.rim'),ember=$('.ember'),flare=$('.flare'),orbit=$('.orbit'),bar=$('.proc .bar');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,deep=$('.deep'),rock=$('.cam.w'),film=$('.cam.f'),top=$('.cam.t'),shaft=$('.cam.s'),orbit=$('.orbit'),bar=$('.proc .bar');
 const [cb,cf]=$$('.deep canvas'),gb=cb.getContext('2d'),gf=cf.getContext('2d'),li=$$('.orbit>li'),btn=li.map(e=>$('button',e)),det=li.map(e=>$('ul',e));
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ph=(t,a,b)=>cl((t-a)/(b-a)),soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,TAU=Math.PI*2;
-let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
-/* seconds: glow in the rock, rise, landing, lamp, camera back, climb, arrival, orbit */
-const T={glow:[.9,2.2],rise:[2,3.9],lamp:[4.3,4.7],back:[4.2,5.9],climb:[5.9,7.6],arrive:[7.6,8.7],ring:[8,9.7],text:[8.7,9.9],end:9.9};
-const LW=.2752,LT=.3247,ZOOM=1.67;/* height of the lamp in both pictures, and how much closer the second one is */
-let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0,landed=false;
-const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[wide,top,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
+let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const small0=()=>innerWidth<=820,W0=()=>small0()?2600:5200;
+/* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: its length, TURN: when the camera sets off */
+const F=+film.dataset.s,TURN=[4.7,7.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247;/* height of the lamp in the last picture */
+let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0;
+const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
 const cam=(el,u,v,s,x,y)=>{const w=iw*s,h=ih*s,X=w>=W?cl(x-u*w,W-w,0):x-u*w,Y=h>=H?cl(y-v*h,H-h,0):y-v*h;el.style.transform=`translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;return{X,Y,w,h,at:(a,b)=>[X+a*w,Y+b*h]}};
-/* ---- small things in the air: chips of rock, dust, spray, twinkling stars ---- */
-const bits=[],stars=Array.from({length:46},()=>[rnd(),rnd()*.74,rnd()*TAU,.6+rnd()*1.6,.5+rnd()*.9]);
-const throwBits=(n,f)=>{for(let i=0;i<n;i++){const a=rnd()*2-1,k=rnd();k<.62?bits.push({k:0,x:.5+a*.042,y:.703,vx:a*.05*f,vy:-(.1+rnd()*.24)*f,r:.0004+Math.pow(rnd(),2.4)*.0019,l:1.1+rnd()*.7,a:0,s:rnd()*6}):bits.push({k:1,x:.5+a*a*a*.062+(rnd()-.5)*.03,y:.7+rnd()*.03,vx:a*.05*f,vy:-(.004+rnd()*rnd()*.07)*f,r:.005+rnd()*.017,l:1.5+rnd()*1.7,a:0})}};
-const splash=()=>{for(let i=0;i<110;i++){const s=rnd()<.5?-1:1;bits.push({k:2,x:.5+s*(.09+rnd()*.06),y:.886+rnd()*.012,vx:s*rnd()*.06,vy:-(.02+rnd()*rnd()*.26),r:.0002+rnd()*rnd()*.0011,l:.7+rnd()*.6,a:0})}};
-const air=(d,c)=>{for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.a+=d;if(b.a>b.l){bits.splice(i,1);continue}b.x+=b.vx*d;b.y+=b.vy*d;const f=b.a/b.l;if(b.k!==1)b.vy+=.42*d;else{b.vx*=1-d*.8;b.vy*=1-d*1.1}
-  const [x,y]=c.at(b.x,b.y),r=b.r*c.w*(b.k===1?1+f*2.6:1);if(b.k===1){const g=gf.createRadialGradient(x,y,0,x,y,r),a=.1*Math.sin(Math.PI*Math.min(1,f*1.15+.05));g.addColorStop(0,`rgba(138,142,148,${a})`);g.addColorStop(1,'rgba(120,122,126,0)');gf.fillStyle=g;gf.beginPath();gf.arc(x,y,r,0,TAU);gf.fill()}
-  else if(b.k===0){gf.save();gf.translate(x,y);gf.rotate(b.s+b.a*7);gf.fillStyle=`rgba(${b.s>3?'92,80,68':'52,47,43'},${1-f*f})`;gf.fillRect(-r,-r*.7,r*2,r*1.4);gf.restore()}
-  else{gf.fillStyle=`rgba(214,228,238,${.5*(1-f)})`;gf.beginPath();gf.arc(x,y,r,0,TAU);gf.fill()}}};
+const stars=Array.from({length:30},()=>[rnd(),rnd()*.3,rnd()*TAU,.6+rnd()*1.4,.45+rnd()*.7]);
 /* ---- the orbit ---- */
-const LINES=[[1,1.7,.8],[.93,.8,.42],[1.07,.8,.36],[1.125,.6,.2]],dust=Array.from({length:84},()=>[rnd()*TAU,.9+rnd()*.26,.03+rnd()*.045,.5+rnd()*1.1]);
+/* like the rings of Saturn: no line anywhere. A flat disc of fine dust, thicker and thinner by turns, seen from the side, with single grains in front of it */
+const BANDS=[[.80,.865,.12,.34],[.872,.925,.2,.55],[.932,.992,.36,1],[1.012,1.062,.24,.75],[1.068,1.1,.08,.4]];
+const GRAINS=Array.from({length:W0()},()=>{let k=rnd(),b=BANDS[0];for(const q of BANDS){if(k<q[2]){b=q;break}k-=q[2]}const m=b[0]+(b[1]-b[0])*rnd(),c=Math.pow(rnd(),4);return[rnd()*TAU,m,.021/Math.pow(m,1.5),.5+c*1.5,b[3]*(.3+.7*rnd()),(rnd()+rnd()-1)*.005,rnd()*TAU]});
+const NEAR=Array.from({length:34},()=>[rnd()*TAU,.86+rnd()*.3,.03+rnd()*.02,2.5+rnd()*6,.25+rnd()*.5]);
+const RR=1.16,disc=(()=>{const N=small0()?760:1180,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),L=512,oct=(n,a)=>{const v=Array.from({length:n+2},()=>rnd());return i=>{const x=i/L*n,k=Math.floor(x);return a*mix(v[k],v[k+1],soft(x-k))}},o=[oct(9,.5),oct(26,.42),oct(70,.34),oct(170,.24)],edge=(r,a,b,e)=>soft(cl((r-a)/e))*soft(cl((b-r)/e));
+ const den=Array.from({length:L+1},(_,i)=>{const r=.76+i/L*.38;let v=0;for(const[a,b,,q]of BANDS)v=Math.max(v,q*edge(r,a-.012,b+.012,.02));return v*Math.pow(cl(o.reduce((s,f)=>s+f(i),0)-.22),1.5)});
+ const A=2048,Q=40,ns=new Float32Array(A*Q);for(let j=0;j<Q;j++){let v=0;for(let i=0;i<A*2;i++){v=v*.8+(rnd()-.5)*.62;ns[j*A+i%A]=v}}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x/N*2-1)*RR,Y=(y/N*2-1)*RR,r=Math.hypot(X,Y);if(r<.77||r>1.135)continue;const i=Math.floor((r-.76)/.38*L),a=Math.floor((Math.atan2(Y,X)/TAU+.5)*A)%A,f=ns[(Math.floor(r*N*.5)%Q)*A+a],al=den[i]*(.78+f*.75)+(rnd()-.5)*.1*den[i],k=(y*N+x)*4,w=den[i];im.data[k]=196+w*30;im.data[k+1]=208+w*22;im.data[k+2]=220+w*10;im.data[k+3]=cl(al)*255}
+ g.putImageData(im,0,0);return c})();
+const pad=document.createElement('canvas'),gp=pad.getContext('2d');
 const orbitAt=(c)=>{const [lx,ly]=c.at(.5,LT),s=clock,rx=small?W*.69:Math.min(W*.385,ih*.72),ry0=Math.min(rx*(small?.3:.27),ih*.17),ry=ry0*(1+.075*Math.sin(s*.43+1)),tilt=(small?6:8.5)+2.2*Math.sin(s*.62)+sx*1.4,k=tilt*Math.PI/180,C=Math.cos(k),Z=Math.sin(k),rest=ry0*Math.sin(SLOT)+rx*Math.cos(SLOT)*Math.sin((small?6:8.5)*Math.PI/180),/* leave room for the three lines under the lit step */cy=Math.min(ly+ih*.27,H-room-rest)+Math.sin(s*.8)*ih*.005+sy*4;
- return{lx,ly,rx,p:(a,m=1)=>{const x=Math.cos(a)*rx*m,y=Math.sin(a)*ry*m;return[lx+x*C-y*Z,cy+x*Z+y*C,Math.sin(a)]}}};
+ return{lx,ly,rx,ry,cy,C,Z,p:(a,m=1)=>{const x=Math.cos(a)*rx*m,y=Math.sin(a)*ry*m;return[lx+x*C-y*Z,cy+x*Z+y*C,Math.sin(a)]}}};
 const ang=i=>{let d=i-pos;d=((d+3)%6+6)%6-3;return[SLOT-d*Math.PI/3,d]};
-const half=(g,o,from,grow)=>{LINES.forEach(([m,w,al])=>{g.beginPath();let pen=false;for(let j=0;j<=72;j++){const a=from+Math.PI*j/72;let e=Math.abs(((a-SLOT+Math.PI)%TAU+TAU)%TAU-Math.PI)/Math.PI;if(e>grow){pen=false;continue}const[x,y]=o.p(a,m);pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}g.lineWidth=w*(from?1:1.35);g.strokeStyle=`rgba(${from?'150,176,204':'205,220,234'},${al*(from?.6:1)*Math.min(1,grow*2)})`;g.stroke()});
- dust.forEach(([a0,m,v,r])=>{const a=a0+clock*v,[x,y,z]=o.p(a,m);if((z<0)!==!!from)return;g.fillStyle=`rgba(226,236,246,${(.25+.5*(z+1)/2)*soft(grow)})`;g.beginPath();g.arc(x,y,r*(.8+.4*(z+1)/2),0,TAU);g.fill()})};
-const beam=(o,x,y,al)=>{const{lx,ly}=o,dx=x-lx,dy=y-ly,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,ex=lx+dx*1.05,ey=ly+dy*1.05,w=o.rx*(small?.15:.115);gf.globalCompositeOperation='lighter';
- for(let i=0;i<6;i++){const k=w*(1-i*.15),g=gf.createLinearGradient(lx,ly,ex,ey);g.addColorStop(0,`rgba(255,220,140,${.2*al})`);g.addColorStop(.55,`rgba(244,194,72,${.1*al})`);g.addColorStop(1,`rgba(240,186,49,${.02*al})`);gf.fillStyle=g;gf.beginPath();gf.moveTo(lx+nx*2,ly+ny*2);gf.lineTo(ex+nx*k,ey+ny*k);gf.lineTo(ex-nx*k,ey-ny*k);gf.lineTo(lx-nx*2,ly-ny*2);gf.fill()}
- gf.save();gf.translate(x,y);gf.scale(1,.3);const g=gf.createRadialGradient(0,0,0,0,0,w*1.7);g.addColorStop(0,`rgba(255,214,120,${.62*al})`);g.addColorStop(.5,`rgba(240,186,49,${.2*al})`);g.addColorStop(1,'rgba(240,186,49,0)');gf.fillStyle=g;gf.beginPath();gf.arc(0,0,w*1.7,0,TAU);gf.fill();gf.restore();
- const r=ih*.16,f=gf.createRadialGradient(lx,ly,0,lx,ly,r);f.addColorStop(0,`rgba(255,226,160,${.5*al})`);f.addColorStop(.25,`rgba(250,200,90,${.16*al})`);f.addColorStop(1,'rgba(240,186,49,0)');gf.fillStyle=f;gf.beginPath();gf.arc(lx,ly,r,0,TAU);gf.fill();gf.globalCompositeOperation='source-over'};
+const turn=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const COOL=Array.from({length:7},(_,i)=>`rgba(${168+i*8},${188+i*7},${206+i*6},${(.1+i*.125).toFixed(3)})`),WARM=Array.from({length:8},(_,i)=>`rgba(255,${205+i*6},${120+i*15},${(.14+i*.122).toFixed(3)})`);
+const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,232,180,1)');r.addColorStop(.35,'rgba(255,214,130,.35)');r.addColorStop(1,'rgba(240,186,49,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c})();
+/* light falling on the disc, by angle: a function of the distance to the beam, turned into a gradient that runs around the centre */
+const around=(g,la,f)=>{const q=g.createConicGradient(la-Math.PI,0,0);for(let i=0;i<=48;i++)q.addColorStop(i/48,f(i/48*TAU-Math.PI));return q};
+const dust=(o,la,seen)=>{const R=o.rx*RR+8,h=Math.min(H,(o.ry+o.rx*Math.abs(o.Z))*RR*2+16),S=small?1:Math.min(1.5,D),X=o.lx-R,Y=o.cy-h/2,x0=Math.max(0,X),x1=Math.min(W,X+R*2),w=Math.ceil((x1-x0)*S),hh=Math.ceil(h*S);if(pad.width<w||pad.height<hh){pad.width=w;pad.height=hh}
+ const plane=()=>gp.setTransform(o.rx*o.C*S,o.rx*o.Z*S,-o.ry*o.Z*S,o.ry*o.C*S,(o.lx-x0)*S,(o.cy-Y)*S),all=()=>gp.fillRect(-RR,-RR,RR*2,RR*2);
+ gp.setTransform(1,0,0,1,0,0);gp.globalCompositeOperation='source-over';gp.clearRect(0,0,pad.width,pad.height);plane();gp.rotate(clock*.021);gp.drawImage(disc,-RR,-RR,RR*2,RR*2);plane();
+ if(gp.createConicGradient){const on=d=>{if(seen>=TAU)return 1;const p=((-d)%TAU+TAU)%TAU;return p<seen?cl(p>TAU-.5?0:1):cl(1-(p-seen)*9)};
+  gp.globalCompositeOperation='source-atop';gp.fillStyle=around(gp,la,d=>`rgba(255,${Math.round(206+30*Math.exp(-d*d*40))},${Math.round(120+80*Math.exp(-d*d*40))},${(Math.exp(-d*d*5)*.95).toFixed(3)})`);all();
+  gp.globalCompositeOperation='destination-in';gp.fillStyle=around(gp,la,d=>`rgba(0,0,0,${(on(d)*.5+Math.exp(-d*d*6.5)*.5*Math.max(on(d),Math.abs(d)<.3?1:0)).toFixed(3)})`);all()}
+ const q=gp.createLinearGradient(0,-1,0,1);q.addColorStop(0,'rgba(0,0,0,.5)');q.addColorStop(1,'#000');gp.globalCompositeOperation='destination-in';gp.fillStyle=q;all();
+ return{x0,Y,w,hh,S}};
+const lay=(g,o,b,back)=>{g.save();g.beginPath();const R=o.rx*1.3,a=back?-1:1;g.moveTo(o.lx-R*o.C,o.cy-R*o.Z);g.lineTo(o.lx+R*o.C,o.cy+R*o.Z);g.lineTo(o.lx+R*o.C-a*R*o.Z,o.cy+R*o.Z+a*R*o.C);g.lineTo(o.lx-R*o.C-a*R*o.Z,o.cy-R*o.Z+a*R*o.C);g.clip();g.drawImage(pad,0,0,b.w,b.hh,b.x0,b.Y,b.w/b.S,b.hh/b.S);g.restore()};
+/* the single grains. la: where the light points, seen: how far around it has already been (0 to a full turn), back: the half behind the tower */
+const ring=(g,o,la,seen,back)=>{const cool=COOL.map(()=>[]),warm=WARM.map(()=>[]),k=Math.max(.8,o.rx/520),U=o.rx;
+ for(const q of GRAINS){const a=q[0]+clock*q[2],z=Math.sin(a);if((z<0)!==back)continue;const d=turn(a-la),past=((la-a)%TAU+TAU)%TAU;let on=1;if(seen<TAU){on=past<seen?1:cl(1-(past-seen)*9);if(on<=0&&Math.abs(d)>.5)continue}
+  const[x,y]=o.p(a,q[1]);if(x<-4||x>W+4)continue;const n=(z+1)/2,lit=Math.exp(-d*d*17),tail=seen<TAU?Math.exp(-past*1.3)*.5:0,tw=.82+.18*Math.sin(clock*1.7+q[6]),b=q[4]*tw*((.24+.34*n)*on+tail+lit*1.1),r=q[3]*(.62+.55*n)*k;if(b<.05)continue;
+  const w=(lit+tail)*1.4>.34+q[4]*.2,L=w?warm:cool,i=Math.min(L.length-1,Math.floor(b*L.length*.92));L[i].push(x,y+q[5]*U,r)}
+ [[cool,COOL],[warm,WARM]].forEach(([L,C])=>L.forEach((v,i)=>{if(!v.length)return;g.fillStyle=C[i];g.beginPath();for(let j=0;j<v.length;j+=3){const r=v[j+2];g.rect(v[j]-r/2,v[j+1]-r/2,r,r)}g.fill()}));
+ if(!back){g.globalCompositeOperation='lighter';NEAR.forEach(q=>{const a=q[0]+clock*q[2],z=Math.sin(a);if(z<.1)return;const d=turn(a-la),lit=Math.exp(-d*d*9);if(seen<TAU&&((la-a)%TAU+TAU)%TAU>seen)return;const[x,y]=o.p(a,q[1]),r=q[3]*k*(1+z);g.globalAlpha=q[4]*(.05+.5*lit)*z;g.drawImage(glow,x-r,y-r,r*2,r*2)});g.globalAlpha=1;g.globalCompositeOperation='source-over'}};
+/* the light: one soft picture, drawn once, with a little mist in it; it thins out instead of ending somewhere */
+const ray=(()=>{const c=document.createElement('canvas'),w=c.width=640,h=c.height=200,g=c.getContext('2d'),im=g.createImageData(w,h),n=Array.from({length:24*8},()=>rnd()),ns=(x,y)=>{const i=Math.floor(x)%23,j=Math.floor(y)%7,u=soft(x%1),v=soft(y%1),q=(a,b)=>n[b*24+a];return mix(mix(q(i,j),q(i+1,j),u),mix(q(i,j+1),q(i+1,j+1),u),v)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w,k=.15+.85*u,v=Math.abs((y+.5)/h*2-1)/k,e=v>=1?0:Math.pow(1-v*v,2.2),core=Math.exp(-v*v*7)*e,f=Math.pow(1-u,1.2)*(1/(.42+u*1.7))*soft(cl(u/.07)),m=.72+.4*ns(u*15,((y/h-.5)/k+.5)*4)*1.2,al=cl((e*.3+core*.42)*f*m),i=(y*w+x)*4,wh=cl(1.15-u*2.4);im.data[i]=255;im.data[i+1]=mix(188,238,wh);im.data[i+2]=mix(96,200,wh);im.data[i+3]=al*255}
+ g.putImageData(im,0,0);return c})();
+const MOTES=Array.from({length:56},()=>[rnd(),rnd()*2-1,.4+rnd()*1.1,.01+rnd()*.025,rnd()*TAU]);
+const beam=(g,o,x,y,al,wd)=>{const{lx,ly}=o,L=Math.hypot(x-lx,y-ly)*1.42,h=o.rx*(small?.3:.25)*wd*1.42;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al;g.translate(lx,ly);g.rotate(Math.atan2(y-ly,x-lx));g.drawImage(ray,0,-h/2,L,h);
+ g.fillStyle='rgba(255,236,190,1)';MOTES.forEach(m=>{const u=(m[0]+clock*m[3])%1,v=m[1]*.8+Math.sin(clock*.5+m[4])*.1;g.globalAlpha=al*.55*(1-u)*(1-Math.abs(v))*(.5+.5*Math.sin(clock*1.3+m[4]));const r=m[2]*(.6+u);g.fillRect(u*L,v*h/2*u,r,r)});g.restore()};
+const lampGlow=(o,al)=>{gf.save();gf.globalCompositeOperation='lighter';[[ih*.17,.32],[ih*.055,.6]].forEach(([r,a])=>{gf.globalAlpha=a*al;gf.drawImage(glow,o.lx-r,o.ly-r,r*2,r*2)});gf.restore()};
+const spark=(x,y,r,a)=>{gf.save();gf.globalCompositeOperation='lighter';gf.globalAlpha=a;gf.translate(x,y);gf.scale(1,.42);gf.drawImage(glow,-r,-r,r*2,r*2);gf.restore()};
 /* ---- one frame ---- */
+const show=(e,v)=>{e.style.opacity=v;e.style.visibility=v>0?'visible':'hidden'};
 const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)});
- const r=ph(t,...T.rise),up=r<.3?.13*r/.3*r/.3:.13+.87*(1-Math.pow(1-(r-.3)/.7,3.2)),hop=r>.86?Math.sin(ph(r,.86,1)*Math.PI)*.012:0,since=t-T.rise[1],shake=t>T.rise[0]&&r<1?(r<.3?1.6+3*r:4.4*(1-r)+1):since>=0&&since<.9?11*Math.exp(-since*6):0,jx=shake*Math.sin(clock*71)*W/1440,jy=shake*Math.cos(clock*83)*W/1440;
- if(r>0&&r<1&&d>0){throwBits(rnd()<d*(r<.3?46:120)?Math.ceil(d*150):0,r<.3?.6:1.15)}
- if(since>=0&&!landed&&t<T.climb[0]){landed=true;throwBits(60,1.35);splash()}
- const back=io(ph(t,...T.back)),cu=ph(t,...T.climb),e=cu<.5?8*Math.pow(cu,4):1-Math.pow(-2*cu+2,4)/2,ar=out(ph(t,...T.arrive)),over=mix(1.17,1,ar);
- const Wy=(H-ih)/2+LW*ih,Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,lxs=mix(W*.5,tx,e),dip=-H*.62*Math.sin(Math.PI*cl(cu*1.5));
- /* first picture: calm sea, rise, a small step back, then along the tower to the lamp */
- let c=null;const cross=soft(ph(cu,.66,.84));
- if(cross<1){const s0=mix(1.13-.05*ph(t,0,4.2),1,back);if(cu<=0){c=cam(wide,.5,.55,s0,W/2+jx+sx*5,H*.55+jy+(H-ih)*.05+sy*4)}else c=cam(wide,.5,LW,mix(1,ZOOM*1.17,e),lxs,mix(Wy,Ty,e)+dip);
-  wide.style.visibility='visible';const b=Math.sin(Math.PI*cu)*3.2;wide.style.filter=b>.25?`blur(${b.toFixed(1)}px)`:'none';
-  tower.style.transform=`translate3d(0,${((1-up-hop)*103).toFixed(3)}%,0)`;tower.style.visibility=r>0?'visible':'hidden';clip.classList.toggle('grow',r<1);foot.style.opacity=ph(r,.45,.8);
-  const lm=ph(t,...T.lamp),fl=lm<=0?0:lm<1?(lm<.25?.8:lm<.42?.15:lm<.6?.9:lm<.72?.35:1):1;lit.style.opacity=fl;flare.style.opacity=fl*(.75+.5*Math.exp(-Math.max(0,t-T.lamp[1])*2.6));
-  ember.style.opacity=soft(ph(t,...T.glow))*(1-ph(t,3,4.1))*(.72+.12*Math.sin(clock*9)+.1*Math.sin(clock*23));
-  if(cu<.4){gf.fillStyle='#fff';stars.forEach(([u,v,p,w,z])=>{if(u>.4&&u<.6&&v>.12)return;const[x,y]=c.at(u,v),a=Math.max(0,Math.sin(clock*w+p));gf.globalAlpha=a*a*.8*(1-cu*2.5);gf.beginPath();gf.arc(x,y,z*iw/1500,0,TAU);gf.fill()});gf.globalAlpha=1}
-  air(d,c)}else{wide.style.visibility='hidden';bits.length=0}
- /* second picture: in front of the lamp, high above the sea */
- top.style.opacity=shaft.style.opacity=cross;top.style.visibility=shaft.style.visibility=cross>0?'visible':'hidden';
- if(cross>0){const k=cu<1?mix(1,ZOOM*1.17,e)/ZOOM:over,y=cu<1?mix(Wy,Ty,e)+dip:Ty+sy*2,cc=cam(top,.5,LT,k,cu<1?lxs:tx+sx*4,y);cam(shaft,.5,LT,k,cu<1?lxs:tx+sx*4,y);
-  const grow=io(ph(t,...T.ring)),txt=ph(t,...T.text);
-  if(grow>0){const o=orbitAt(cc);half(gb,o,Math.PI,grow);half(gf,o,0,grow);
-   const i=Math.floor(pos+1e-6),f=soft(cl(pos-i)),p0=o.p(ang(i%6)[0]),p1=o.p(ang((i+1)%6)[0]);beam(o,mix(p0[0],p1[0],f),mix(p0[1],p1[1],f),soft(ph(t,T.ring[0]+.5,T.text[0]+.3)));
-   li.forEach((el,j)=>{const[a,dd]=ang(j),[x,y,z]=o.p(a),n=(z+1)/2,on=cl(1-Math.abs(dd)*1.9),sc=(small?.66:.62)+.36*n+.12*on,hw=btn[j].w*sc/2,hid=z<0?cl((Math.abs(x-o.lx)-hw*.55-ih*.035)/40):1,edge=cl(Math.min(x-hw,W-x-hw)/18+.6),come=soft(cl(txt*2.2-Math.abs(dd)*.38)),al=(.4+.6*Math.max(n,on))*hid*edge*come;
-    /* the point on the line */
-    if(al>.02){gf.globalAlpha=al;gf.beginPath();gf.ellipse(x,y,7*sc*1.2,3.6*sc*1.2,0,0,TAU);gf.fillStyle=on>.5?'#F0BA31':'#0A2541';gf.fill();gf.lineWidth=1.8;gf.strokeStyle=on>.5?'#F0BA31':'#CFDCE8';gf.stroke();gf.globalAlpha=1}
+ const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2.05)/.62,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.6,5.2)));
+ if(still<1){const at=[.5,.62,near,x+jx+sx*5*(near>1.02?1:0),(H-ih)/2+.62*ih+jy];cam(film,...at);show(film,t>0?1:0);show(rock,t<.4?1:0);cam(rock,...at)}else{show(film,0);show(rock,0)}
+ show(top,still);show(shaft,t>=F-.2?1:0);shaft.style.opacity=still;
+ if(t>F-.3){const k=mix(1,1.012,soft(ph(t,F+.4,F+2.4))),cc=cam(top,.5,LT,k,tx+sx*3,Ty+sy*2);cam(shaft,.5,LT,k,tx+sx*3,Ty+sy*2);
+  if(still>=1){gb.fillStyle='#fff';stars.forEach(([u,v,p,w,z])=>{if(u>.43&&u<.57)return;const[x,y]=cc.at(u,v),a=Math.max(0,Math.sin(clock*w+p));gb.globalAlpha=a*a*.7;gb.beginPath();gb.arc(x,y,z*iw/1500,0,TAU);gb.fill()});gb.globalAlpha=1}
+  /* the lamp turns once all the way round and shows the orbit as it passes, then it rests on the first step */
+  const sweep=io(ph(t,...T.ring)),grow=ph(t,T.ring[0],T.ring[0]+.3),txt=ph(t,...T.text);
+  if(grow>0){const o=orbitAt(cc),i=Math.floor(pos+1e-6),f=soft(cl(pos-i)),p0=o.p(ang(i%6)[0]),p1=o.p(ang((i+1)%6)[0]);let la=SLOT,bx=mix(p0[0],p1[0],f),by=mix(p0[1],p1[1],f),wd=1;
+   if(sweep<1){la=SLOT-TAU*(1-sweep);[bx,by]=o.p(la);wd=mix(.55,1,(Math.sin(la)+1)/2)}else if(f>0)la=mix(ang(i%6)[0],ang((i+1)%6)[0],f);
+   const behind=Math.sin(la)<-.04,seen=sweep<1?TAU*sweep:TAU+1,al=grow*(sweep<1?mix(.62,.95,(Math.sin(la)+1)/2):.95);
+   const b=dust(o,la,seen);gb.globalAlpha=gf.globalAlpha=1;lay(gb,o,b,true);lay(gf,o,b,false);ring(gb,o,la,seen,true);if(behind)beam(gb,o,bx,by,al,wd);ring(gf,o,la,seen,false);if(!behind)beam(gf,o,bx,by,al,wd);lampGlow(o,grow);
+  li.forEach((el,j)=>{const[a,dd]=ang(j),[x,y,z]=o.p(a),n=(z+1)/2,on=cl(1-Math.abs(dd)*1.9),sc=(small?.66:.62)+.36*n+.12*on,hw=btn[j].w*sc/2,hid=z<0?cl((Math.abs(x-o.lx)-hw*.55-ih*.035)/40):1,edge=cl(Math.min(x-hw,W-x-hw)/18+.6),come=soft(cl(txt*2.2-Math.abs(dd)*.38)),al=(.4+.6*Math.max(n,on))*hid*edge*come;
+    if(al>.02&&sweep>=1)spark(x,y,mix(9,o.rx*.085,on)*sc,al*mix(.5,.95,on));
     el.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;el.style.opacity=al.toFixed(3);el.style.visibility=al<.04?'hidden':'visible';el.style.zIndex=Math.round(z*10+20);el.classList.toggle('on',on>.6&&come>.8);
     const v=cl(1-Math.abs(dd)*3)*come;det[j].style.opacity=v.toFixed(3);det[j].style.transform=`translate(-50%,${((1-v)*14).toFixed(1)}px)`})}
   orbit.style.opacity=grow>0?1:0;bar.style.opacity=txt}else{orbit.style.opacity=0;bar.style.opacity=0}
  orbit.style.pointerEvents=t>=T.text[0]?'':'none'};
 /* ---- time and scroll ---- */
-const frame=n=>{raf=0;if(!seen)return;const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
- if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the scene back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;landed=false;bits.length=0;pos=vel=0}
-  if(run&&t<T.end)t=Math.min(T.end,t+d*(p>.32?3.2:1))}
+let asked=false;
+const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
+ if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;film.pause();film.currentTime=0}
+  const fast=p>.32;if(run&&t<F){if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime));if(film.ended||film.currentTime>F-.06)t=F}
+  else if(run&&t<T.end)t=Math.min(T.end,t+d*(fast?3.2:1))}
  const f=cl((p-.4)/.62,0,btn.length-1),i=Math.floor(f);want=Math.min(btn.length-1,i+soft(cl((f-i-.22)/.56)));if(t<T.text[0])want=0;
  for(let k=0;k<4;k++){vel+=(64*(want-pos)-16*vel)*d/4;pos+=vel*d/4}if(Math.abs(want-pos)<.0004&&Math.abs(vel)<.0004){pos=want;vel=0}pos=Math.max(0,pos);
  sx+=(mx-sx)*Math.min(1,d*3);sy+=(my-sy)*Math.min(1,d*3);draw(d);raf=requestAnimationFrame(frame)};
 btn.forEach((b,i)=>{b.onclick=()=>{if(calm)return;const y=proc.getBoundingClientRect().top+scrollY;scrollTo({top:y+H*(.4+.62*i),behavior:'smooth'})};b.onfocus=()=>{if(b.matches(':focus-visible')&&!calm){t=T.end;run=true;b.onclick()}}});
-const load=()=>{const im=$$('img[data-src]',deep);im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{ready=true})};
+/* without the film the scene goes straight to the lamp */
+const miss=go=>{t=F;go()};
+const load=()=>{const im=$$('img[data-src]',deep);im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{if(calm)return;const go=()=>{ready=true};if(film.readyState>3)go();else if(film.error)miss(go);else{film.addEventListener('error',()=>miss(go),{once:true});film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,9000)}});if(!calm){film.muted=true;film.preload='auto';film.src=film.dataset.src}};
 const measure=()=>{btn.forEach(b=>{b.w=b.offsetWidth});room=Math.max(...det.map(d=>d.offsetTop+d.offsetHeight))*1.1+H*.035};
 size();measure();document.fonts&&document.fonts.ready.then(measure);
 if(calm){load();const c=cam(top,.5,LT,1,small?W*.2:W/2,(H-ih)/2+LT*ih);shaft.style.visibility='hidden';return}
