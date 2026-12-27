@@ -7,7 +7,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,tall=matchMedia
    tall for phones. upright = true for a vertical video: the window first turns to 9:16, then the video comes in. ---------- */
 const LIST=[
  {rest:{wide:'rest-wide-3',tall:'rest-tall-3'},full:{wide:'film-wide',tall:'film-tall'},cover:true},
- {rest:{wide:'newyear-rest',tall:'newyear-rest'},full:{wide:'newyear',tall:'newyear-s'},upright:true}];
+ {rest:{wide:'newyear-s',tall:'newyear-s'},full:{wide:'newyear',tall:'newyear-s'},upright:true}];
 const FADE=450,TURN=950,wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
 let open=false,at=0,job=0,on=null,vis=true;
 const reel=LIST.map(c=>{const mk=()=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';v.tabIndex=-1;v.setAttribute('aria-hidden','true');lit.before(v);return v};return{r:mk(),f:mk()}});
@@ -31,8 +31,9 @@ const size=()=>{W=hero.clientWidth;H=hero.clientHeight;film.classList.remove('js
  base={x:f.left-h.left,y:f.top-h.top,w:f.width,h:f.height};logo={x:l.left-h.left,y:l.top-h.top};
  const vh=Math.min(innerHeight,H),g=Math.max(10,Math.min(W,vh)*.028);big={x:g,y:g,w:W-2*g,h:vh-2*g};
  const pw=Math.min(big.w,big.h*9/16),ph=pw*16/9;bigUp={x:big.x+(big.w-pw)/2,y:big.y+(big.h-ph)/2,w:pw,h:ph};film.classList.add('js');stand();place()};
-/* the upright window reaches down past the slogan when the slogan can open up around it, otherwise it stops above it */
-const stand=()=>{let h=base.h;if(say)h=say.split?say.bottom+14-base.y:say.top-Math.max(16,(say.top-base.y-base.h)*.4)-base.y;const w=Math.min(base.w,h*9/16);baseUp={x:(W-w)/2,y:base.y,w,h:w*16/9}};
+/* the upright window keeps its top edge and grows sideways and down. When the slogan can part, the window goes between its halves
+   down to the foot of the page; otherwise the slogan steps down as one line and the window stops above it */
+const stand=()=>{let h=base.h;if(say)h=(say.split?say.floor:say.line)-base.y;const w=Math.min(tall.matches?W*.92:base.w,h*9/16);baseUp={x:(W-w)/2,y:base.y,w,h:w*16/9}};
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,h:a.h+(b.h-a.h)*t});
 /* turn the window upright for vertical videos, and back */
 const turn=o=>{o=+!!o;if(upTo===o)return;upTo=o;upF=up;upT=performance.now();run()};
@@ -54,21 +55,28 @@ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(calm||open||!on)return;v
 
 /* ---------- slogan: the letters are windows onto a night sky with falling stars. Drawn live, so it is sharp at any size and never loops ---------- */
 (()=>{const box=$('.say'),c=box.querySelector('canvas'),g=c.getContext('2d'),mk=()=>document.createElement('canvas'),mask=mk(),rim=mk(),base0=mk(),ONE=['Ideas with direction.'],TWO=['Ideas','with direction.'];
- const FONT=s=>'800 expanded '+s+'px "Anek Latin", sans-serif',GAP=.94,CAP=.7;let w=0,h=0,d=1,lines=1,cw=0,fs=0,part=[0,0],seen=-1,on=true,T=0,last=0,S=[],M=[],next=.5,px,py,a0,span;
+ const FONT=s=>'800 expanded '+s+'px "Anek Latin", sans-serif',GAP=.94,CAP=.7;let w=0,h=0,d=1,lines=1,cw=0,fs=0,f1=0,part=[0,0],seen=-1,on=true,T=0,last=0,S=[],M=[],next=.5,px,py,a0,span;
  const wide=L=>{g.font=FONT(100);if('letterSpacing' in g)g.letterSpacing='-3px';return Math.max(...L.map(t=>g.measureText(t).width))/100};
  const night=(q,m)=>{const w=cw;const v=m.createLinearGradient(0,0,0,h);v.addColorStop(0,'#071726');v.addColorStop(1,'#0C2C4E');m.fillStyle=v;m.fillRect(0,0,w,h)};
+ const soft=t=>t*t*(3-2*t);
  /* the letters, as a mask and as a rim. When the window stands up, the two halves move apart to let it through */
- const letters=()=>{const o=say&&say.split?up*(1-k):0;if(Math.abs(o-seen)<.0008)return;seen=o;const s=fs;
+ const letters=()=>{const o=say?up*(1-k):0;if(Math.abs(o-seen)<.0008)return;seen=o;box.style.transform=say.split?'':`translateY(${say.drop*o}px)`;const s=fs;
   for(const q of [mask,rim]){const m=q.getContext('2d');m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,q.width,q.height);m.scale(d,d);m.font=FONT(s);if('letterSpacing' in m)m.letterSpacing=-.03*s+'px';m.textBaseline='alphabetic';m.lineWidth=Math.max(2.4,s*.04);m.lineJoin='round';m.fillStyle=m.strokeStyle='#000';const put=(t,X,Y)=>m[q===mask?'fillText':'strokeText'](t,X,Y);
    if(say.split){m.textAlign='left';const L=(cw-w)/2+2,R=L+w-4-part[1],half=baseUp.w/2+26;put('Ideas with',L+(cw/2-half-part[0]-L)*o,(CAP+.05)*s);put('direction.',R+(cw/2+half-R)*o,(CAP+.05)*s)}
-   else{m.textAlign='center';(lines>1?TWO:ONE).forEach((t,i)=>put(t,cw/2,(CAP+i*GAP+.05)*s))}
+   else{/* two lines become one: first the words shrink and slide apart, then the first one drops beside the second */
+    m.textAlign='left';const a=soft(Math.min(1,o/.62)),b=soft(Math.max(0,(o-.42)/.58)),z=s+(f1-s)*a,t=['Ideas','with direction.'],n=wide(ONE),n0=lines>1?0:n*s,end=h-(.12-.05)*f1;
+    m.font=FONT(z);if('letterSpacing' in m)m.letterSpacing=-.03*z+'px';m.lineWidth=Math.max(2.4,z*.04);
+    t.forEach((q,i)=>{const v=part[i],x0=lines>1?(cw-v*s)/2:i?(cw+n0)/2-v*s:(cw-n0)/2,x1=i?(cw+n*f1)/2-v*f1:(cw-n*f1)/2,y0=(CAP+(lines>1?i*GAP:0)+.05)*s;put(q,x0+(x1-x0)*a,y0+(end-y0)*b)})}
    if(q===rim){m.globalCompositeOperation='source-in';night(q,m)}}};
  const fit=()=>{const H0=hero.getBoundingClientRect(),top=base.y+base.h,bot=foot.getBoundingClientRect().top-H0.top,gap=bot-top,lw=white.getBoundingClientRect().width;d=Math.min(devicePixelRatio||1,2);
   /* one line as wide as the film, or two lines when there is room for them; never wider than the logo */
   const one={L:ONE,s:Math.min(Math.max(base.w,tall.matches?lw:0)/wide(ONE),gap*.62/CAP)},two={L:TWO,s:Math.min(lw/wide(TWO),gap*.56/(GAP+CAP))},p=two.s>one.s*1.12?two:one,s=p.s;lines=p.L.length;
-  w=Math.ceil(wide(p.L)*s)+4;h=Math.ceil((CAP+(lines-1)*GAP+.12)*s);fs=s;const y0=top+(gap-h)/2+s*.03,room=(y0+h+14-base.y)*9/16+56;
+  w=Math.ceil(wide(p.L)*s)+4;h=Math.ceil((CAP+(lines-1)*GAP+.12)*s);fs=s;const y0=top+(gap-h)/2+s*.03,P=(q=>{q.selectNodeContents(foot.children[0]);return Math.max(...[...q.getClientRects()].filter(r=>r.width<foot.children[0].clientWidth-1).map(r=>r.right),0)})(document.createRange())-H0.left||W,A=foot.children[1].getBoundingClientRect().left-H0.left;
+  /* how far down the window may go: as far to the foot of the page as it fits between the text and the button */
+  const side=Math.min(W/2-P,A-W/2)-16,floor=Math.max(bot-18,Math.min(H-20,base.y+side*32/9)),room=Math.min(base.w,(floor-base.y)*9/16)+56;
   /* one line and enough width: the slogan can part in the middle */
-  const split=lines===1&&w+room+40<W;say={top:y0,bottom:y0+h,split};stand();place();cw=split?Math.ceil(w+room+24):w;part=split?[wide(['Ideas with'])*s,wide(['direction.'])*s]:[0,0];
+  const split=lines===1&&w+room+40<W&&floor>=y0+h+10;f1=split?s:Math.min(s,lw/wide(ONE));const sill=bot-Math.max(18,Math.min(30,H*.027)),h1=(CAP+.12)*f1;
+  say={split,floor,drop:sill-y0-h,line:sill-h1-Math.max(16,Math.min(24,H*.022))};stand();place();cw=split?Math.ceil(w+room+24):w;part=split?[wide(['Ideas with'])*s,wide(['direction.'])*s]:[wide(['Ideas']),wide(['with direction.'])];
   box.style.cssText=`left:${(W-cw)/2}px;top:${y0}px;width:${cw}px;height:${h}px`;
   for(const q of [c,mask,rim,base0]){q.width=cw*d;q.height=h*d}
   seen=-1;letters();
