@@ -78,7 +78,7 @@ const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W
  show(top,still);show(shaft,t>=F-.2?1:0);shaft.style.opacity=still;
  if(t>F-.3){const k=mix(1,1.012,soft(ph(t,F+.4,F+2.4))),cc=cam(top,.5,LT,k,tx+sx*3,Ty+sy*2);cam(shaft,.5,LT,k,tx+sx*3,Ty+sy*2);cam(sea,.5,LT,k,tx+sx*3,Ty+sy*2);
   /* the living sea comes up over the still picture as soon as it really plays */
-  tide=still>=1&&!sea.paused&&sea.currentTime>.05?Math.min(1,tide+d/1.4):sea.paused?tide:0;show(sea,soft(tide)*still);
+  if(still<1)tide=0;else if(!sea.paused&&(tide>0||sea.currentTime>.05))tide=Math.min(1,tide+d/1.4);show(sea,soft(tide)*still);
   spin+=d*.0022*soft(ph(t,F+.3,F+2.2));if(still>0)stars(gb,cc,still,d);
   /* the lamp turns once all the way round and shows the orbit as it passes, then it rests on the first step */
   const sweep=io(ph(t,...T.ring)),grow=ph(t,T.ring[0],T.ring[0]+.3),txt=ph(t,...T.text);
