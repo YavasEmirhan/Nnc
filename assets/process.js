@@ -79,7 +79,7 @@ const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W
 let asked=false;
 const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
  if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;film.pause();film.currentTime=0}
-  const fast=p>.32;if(run&&t<F){if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime));if(film.ended||film.currentTime>F-.06)t=F}
+  const fast=p>.32;if(run&&t<F){/* look for the end first: asking a finished film to play would start it again */if(film.ended||film.currentTime>F-.06)t=F;else if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime))}
   else if(run&&t<T.end)t=Math.min(T.end,t+d*(fast?3.2:1))}
  const f=cl((p-.4)/.62,0,btn.length-1),i=Math.floor(f);want=Math.min(btn.length-1,i+soft(cl((f-i-.22)/.56)));if(t<T.text[0])want=0;
  for(let k=0;k<4;k++){vel+=(64*(want-pos)-16*vel)*d/4;pos+=vel*d/4}if(Math.abs(want-pos)<.0004&&Math.abs(vel)<.0004){pos=want;vel=0}pos=Math.max(0,pos);
