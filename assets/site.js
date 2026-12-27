@@ -15,7 +15,7 @@ const clip=(i,o=open)=>o?reel[i].f:reel[i].r;
 const cue=(i,o=open)=>{const v=clip(i,o),n=(o?LIST[i].full:LIST[i].rest)[tall.matches?'tall':'wide'];if(v.dataset.n!==n){v.dataset.n=n;if(LIST[i].cover&&!o)v.poster='assets/'+n+'.jpg';v.src='assets/'+n+'.mp4'}v.preload='auto';return v};
 /* bring a video in: t = where to start. The one before it stays until this one really plays */
 const enter=(v,t,my)=>new Promise(done=>{const old=on;let ok=false;try{v.currentTime=t}catch{}
- const go=()=>{if(ok||my!==job)return;ok=true;v.classList.add('show');on=v;if(old&&old!==v){old.classList.remove('show');setTimeout(()=>{if(on!==old)old.pause()},FADE+80)}done()};
+ const go=()=>{if(ok||my!==job)return;ok=true;v.classList.add('show');on=v;reel.forEach(c=>[c.r,c.f].forEach(o=>{if(o!==v&&(o===old||o.classList.contains('show')||!o.paused)){o.classList.remove('show');setTimeout(()=>{if(on!==o)o.pause()},FADE+80)}}));done()};
  v.addEventListener('playing',go,{once:true});v.play().catch(()=>{});if(!v.paused&&v.readyState>2&&!t)go()});
 const next=async()=>{const my=++job,i=(at+1)%LIST.length,v=cue(i);if(on){on.classList.remove('show')}await wait(FADE);if(my!==job)return;if(on){on.pause();on=null}
  at=i;const was=upTo;turn(LIST[i].upright);if(was!==upTo)await wait(TURN);if(my!==job)return;enter(v,0,my)};
