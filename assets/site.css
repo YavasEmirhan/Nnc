@@ -8,9 +8,9 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
    The film is 74.6% of it, so its left edge falls in the space between "creative" and "agency". */
 .hero{--lw:min(76vw,122vh);--lh:calc(var(--lw)*.20125);--top:clamp(76px,10.5vh,124px);--fw:calc(var(--lw)*.746);--fh:calc(var(--fw)*.5625);--ft:calc(var(--top) + var(--lh)*.70);
  position:relative;height:100vh;height:100svh;min-height:calc(var(--ft) + var(--fh) + 116px);overflow:hidden;background:linear-gradient(180deg,#04101C 0%,var(--ink) 38%,var(--navy) 100%)}
-.sky{position:absolute;inset:-3%;animation:drift 90s ease-in-out infinite alternate}
-.sky img,.sky canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@keyframes drift{from{transform:translate(-1.1%,.9%) scale(1.01)}to{transform:translate(1.1%,-.9%) scale(1.05)}}
+.sky{position:absolute;inset:0;overflow:hidden}
+.sky img{position:absolute;max-width:none;left:-20%;top:-40%;width:140%;will-change:transform;mix-blend-mode:screen}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
 /* the sky settles behind the text at the bottom */
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:min(38%,320px);background:linear-gradient(180deg,rgba(7,23,38,0),rgba(7,23,38,.86) 78%)}
 .mark{display:block;width:var(--lw);height:var(--lh)}
@@ -35,4 +35,3 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
  .tag{display:none}
  .foot{flex-direction:column;align-items:stretch;gap:18px}.act{justify-content:space-between;gap:16px}}
 @media(max-width:360px){.act{font-size:16px}.btn{padding:17px 18px 14px}}
-@media(prefers-reduced-motion:reduce){.sky{animation:none}}
