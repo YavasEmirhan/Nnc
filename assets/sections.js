@@ -1,51 +1,49 @@
 (()=>{
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=t=>t*t*(3-2*t);
-/* videos load and play only while they are lit */
-const roll=(box,on)=>{const v=box.querySelector('video');if(!v)return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+/* videos load and play only while they can be seen */
+const roll=(v,on)=>{if(!v||v.tagName!=='VIDEO')return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
+/* a spring without bounce. It keeps its speed when the target changes on the way, so nothing ever snaps. w = how quick */
+const spring=w=>({x:0,v:0,t:0,step(d){const a=w*w*(this.t-this.x)-2*w*this.v;this.v+=a*d;this.x+=this.v*d;return this.x},put(x){this.x=this.t=x;this.v=0}});
+/* one clock for both sections, it sleeps when neither is on screen */
+const jobsOn=new Set();let raf=0,last=0;
+const tick=t=>{const d=Math.min(.05,(t-last)/1000||.016);last=t;const n=Math.ceil(d/.009);jobsOn.forEach(f=>f(d/n,n,t/1000));raf=jobsOn.size?requestAnimationFrame(tick):0};
+const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e[0].isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'12% 0px'}).observe(el);
 
-/* ---------- services ---------- */
-const svc=$('.svc'),stage=$('.svc-stage'),cardsBox=$('.cards'),words=$$('.svc li button'),notes=$$('.svc-note p'),cards=$$('.card'),ray=$('.ray'),step=matchMedia('(hover:none),(max-width:820px)');
-let now=-1,near=false;
-const lay=()=>{const H=innerHeight,ul=$('.svc ul'),fs=parseFloat(getComputedStyle(ul).fontSize),W=stage.clientWidth,phone=step.matches;
- let ph=Math.min(H*.31,W*.2,300);if(phone){ph=Math.min(H*(H<700?.22:.265),W*.58);ul.style.marginTop=ph+H*.05+'px'}else ul.style.marginTop='';
- const box=stage.getBoundingClientRect(),R=words.map(w=>{const r=w.getBoundingClientRect();return{x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,w:r.width-fs*.24,h:r.height}}),head=(q=>{const r=q.getBoundingClientRect();return{y:r.top-box.top+r.height/2,w:r.width}})($('.svc h2')),memo=notes.map(n=>{const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();return{y:r.top-box.top+r.height/2,w:r.width}});
- cards.forEach(c=>{const i=+c.dataset.i,s=c.dataset.s==='1'?1:-1,r=R[i],wide=c.classList.contains('wide');let h=wide?ph*.66:ph,w=wide?h*1.6:ph*.72;
-  if(phone&&wide){w=Math.min(W*.5,ph*.95);h=w/1.6}
-  /* stand clear of every word the card reaches up or down to */
-  const reach=Math.max(...R.filter(q=>Math.abs(q.y-r.y)<h/2+fs*.42).concat([head,memo[i]].filter(q=>Math.abs(q.y-r.y)<h/2+30)).map(q=>q.w/2)),x=phone?W/2+s*(w/2+3+(wide?-2:4)):Math.min(Math.max(r.x+s*(reach+w/2+fs*.56),w/2-24),W-w/2+24),y=phone?ph/2+H*.018+(wide?s*h*.22:0):r.y,a=s*(phone?4:5.5);
-  c.style.width=w+'px';c.style.height=h+'px';c._in=`translate(${x-w/2}px,${y-h/2}px) rotate(${a}deg)`;c._out=`translate(${x-w/2-s*(phone?30:70)}px,${y-h/2+(phone?24:0)}px) rotate(0deg) scale(.82)`;c.style.transform=i===now?c._in:c._out});
- lay.R=R;lay.fs=fs;beam()};
-const beam=()=>{if(now<0||!lay.R)return;const r=lay.R[now],f=lay.fs,w=r.w+f*.5;ray.style.cssText=`left:${r.x-w/2}px;top:${r.y+f*.3}px;width:${w}px;height:${f*.17}px`};
-const pick=i=>{if(i===now)return;now=i;words.forEach((w,k)=>w.classList.toggle('on',k===i));notes.forEach((n,k)=>n.classList.toggle('on',k===i));
- cards.forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('on',on);c.style.transform=on?c._in:c._out;roll(c,on&&near)});beam()};
-const goTo=i=>{const top=svc.getBoundingClientRect().top+scrollY,run=svc.offsetHeight-innerHeight;scrollTo({top:top+run*(i+.5)/words.length,behavior:'smooth'})};
+/* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
+const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
+const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,pics:[...$('.skin',el).children],x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
+let now=-1,near=false,top=1,spots=[],mx=0,my=0;
+const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];c.x.t=s[0];c.y.t=s[1];if(jump||calm){c.x.put(s[0]);c.y.put(s[1])}});if(calm)draw(0,0,0)};
+const lay=()=>{const phone=step.matches,w=duo[0].el.offsetWidth,h=duo[0].el.offsetHeight,W=stage.clientWidth;list.style.paddingTop=phone?h*1.24+'px':'';
+ const b=stage.getBoundingClientRect(),R=words.map(q=>{const r=q.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width/2,h:r.height}});
+ spots=R.map(r=>phone?[[W/2-w*.53,h*.54],[W/2+w*.53,h*.6]]:[-1,1].map(s=>{/* clear of the word itself and of longer neighbours the print would touch */
+  const reach=Math.max(...R.filter(q=>Math.abs(q.y-r.y)<h/2+q.h*.42).map(q=>q.w)),x=r.x+s*(reach+w/2+W*.012);return[cl(x,w*.38,W-w*.38),r.y-r.h*.02]}));place(true)};
+const show=i=>{duo.forEach(c=>{const v=c.pics[i];v.style.zIndex=++top;if(!calm)v.animate([{opacity:0,transform:'scale(1.07)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.23,1,.32,1)'});c.pics.forEach((q,k)=>roll(q,near&&k===i))})};
+const pick=i=>{if(i===now)return;const first=now<0;now=i;words.forEach((w,k)=>w.classList.toggle('on',k===i));notes.forEach((n,k)=>n.classList.toggle('on',k===i));show(i);place(first);if(step.matches&&!first)duo.forEach(c=>{c.y.v-=150;c.x.v+=c.side*60})};
+const draw=(d,n,t)=>{duo.forEach((c,i)=>{for(let k=0;k<n;k++){c.x.step(d);c.y.step(d);c.rx.step(d);c.ry.step(d)}
+ /* leans with its own speed, drifts a little when at rest, turns towards the cursor */
+ c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.el.offsetWidth,h=c.el.offsetHeight,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*h*.055*f,sway=Math.sin(t*.62+i*1.7)*1.3*f;
+ c.el.style.transform=`translate3d(${(c.x.x-w/2).toFixed(2)}px,${(c.y.x-h/2+bob).toFixed(2)}px,0) perspective(900px) rotateX(${c.rx.x.toFixed(2)}deg) rotateY(${c.ry.x.toFixed(2)}deg) rotate(${(c.side*6+sway+cl(c.x.v*.006,-5,5)).toFixed(2)}deg)`})};
+const goTo=i=>{const y=svc.getBoundingClientRect().top+scrollY,room=svc.offsetHeight-innerHeight;scrollTo({top:y+room*(i+.5)/words.length,behavior:'smooth'})};
 words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!step.matches)pick(i)});w.addEventListener('focus',()=>{if(!step.matches||w.matches(':focus-visible'))pick(i)});w.onclick=()=>step.matches&&!calm?goTo(i):pick(i)});
-new IntersectionObserver(e=>{near=e[0].isIntersecting;cards.forEach(c=>roll(c,near&&+c.dataset.i===now))},{rootMargin:'15% 0px'}).observe(svc);
+live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.forEach(c=>c.pics.forEach((q,k)=>roll(q,on&&k===now)))});
 
-/* ---------- work ---------- */
-const work=$('.work'),run=$('.run'),pin=$('.pin'),pcs=$$('.pc'),cone=$('.cone'),lh=$('.lh'),cap=$('.cap span'),names=pcs.map(p=>p.getAttribute('aria-label')),N=pcs.length;
-let P=[],lamp={},pos=0,want=0,hov=-1,lit=-1,strip=false,raf=0,seen=false,X=0;
-const set=()=>{const W=pin.clientWidth,H=pin.clientHeight;strip=W<=820;const phone=strip;
- const L=phone?H*.2:H*.3;lh.style.cssText=`height:${L}px;left:${W/2-L*.1358}px;top:${H-L+2}px`;lamp={x:W/2,y:H-L*.772};
- if(phone){const ph=Math.min(H*(H<700?.41:.46),W*1.25,520),top=Math.max(H*.08+(W>600?128:116),(lamp.y-ph)*.62);let x=0;P=pcs.map((c,i)=>{const w=ph*(c.classList.contains('post')?.8:.5625);if(i)x+=w/2;const q={x,y:top+ph/2,w,h:ph,a:0};x+=w/2+16;return q})}
- else{const ph=Math.min(H*.37,W*.21),rx=Math.min(W*.42,H*.88),ry=Math.min(lamp.y-ph/2-Math.max(28,H*.05),rx*1.12);
-  P=pcs.map((c,i)=>{const t=[-64,-33,0,33,64][i]*Math.PI/180;return{x:W/2+Math.sin(t)*rx,y:lamp.y-Math.cos(t)*ry,w:ph*(c.classList.contains('post')?.8:.5625),h:ph,a:[-9,-4.5,0,4.5,9][i]}})}
- P.forEach((q,i)=>{pcs[i].style.width=q.w+'px';pcs[i].style.height=q.h+'px'});aim();paint()};
-const aim=()=>{const r=run.getBoundingClientRect(),H=innerHeight,p=calm?.5:cl(-r.top/Math.max(1,r.height-H)),f=p*(N-1)*1.04-.02,i=Math.floor(cl(f,0,N-1.001));want=hov>=0?hov:cl(i+soft(cl((f-i-.28)/.44)),0,N-1);
- root.classList.toggle('night',work.getBoundingClientRect().top<H*.56);
- if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-H),0,.999)*words.length))}
- go()};
-const paint=()=>{const i=Math.min(N-2,Math.floor(pos)),f=pos-i,A=P[i],B=P[i+1];if(!A)return;const cx=A.x+(B.x-A.x)*f;X=strip?pin.clientWidth/2-cx:0;
- const ang=q=>strip?-Math.PI/2:Math.atan2(q.y-lamp.y,q.x-lamp.x),len=q=>strip?lamp.y-q.y:Math.hypot(q.x-lamp.x,q.y-lamp.y),a=ang(A)+(ang(B)-ang(A))*f,l=(len(A)+(len(B)-len(A))*f+A.h*.5)*(strip?1.12:1.28),h=A.h*(strip?1.05:1.02);
- cone.style.width=l+'px';cone.style.height=h+'px';cone.style.transform=`translate(${lamp.x}px,${lamp.y-h/2}px) rotate(${a}rad)`;
- let best=0,top=-1;P.forEach((q,k)=>{const v=soft(1-cl(Math.abs(pos-k)/.72));if(v>top){top=v;best=k}const s=1+.07*v,c=pcs[k];c.style.transform=`translate(${q.x+X-q.w/2}px,${q.y-q.h/2}px) rotate(${q.a}deg) scale(${s})`;c.style.setProperty('--dark',(.74*(1-v)).toFixed(3));c.style.zIndex=v>.5?2:1;roll(c,seen&&v>.35)});
- if(best!==lit){lit=best;cap.textContent=names[best]}};
-const tick=()=>{raf=0;const d=want-pos;pos=Math.abs(d)<.0015||calm?want:pos+d*.14;paint();if(pos!==want)go()};
-const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-const reach=i=>{const top=run.getBoundingClientRect().top+scrollY,room=run.offsetHeight-innerHeight;scrollTo({top:top+room*cl((i+.02)/((N-1)*1.04)),behavior:'smooth'})};
-pcs.forEach((c,i)=>{c.addEventListener('pointerenter',e=>{if(e.pointerType==='touch'||strip)return;hov=i;aim()});c.addEventListener('pointerleave',()=>{if(hov===i){hov=-1;aim()}});c.addEventListener('focus',()=>{if(c.matches(':focus-visible')){hov=i;aim()}});c.addEventListener('blur',()=>{hov=-1;aim()});c.onclick=()=>{if(strip&&!calm)reach(i);else{hov=i;aim()}}});
-new IntersectionObserver(e=>{seen=e[0].isIntersecting;paint()},{rootMargin:'10% 0px'}).observe(pin);
-addEventListener('wheel',()=>{if(hov>=0){hov=-1;aim()}},{passive:true});addEventListener('scroll',aim,{passive:true});
-const all=()=>{lay();set()};addEventListener('resize',all);pick(0);all();document.fonts&&document.fonts.ready.then(all);
+/* ---------- work: the pieces pass in front of the text on a shallow arc, moved by the scroll and by the cursor ---------- */
+const desk=$('.desk'),row=$('.jobs'),jobs=$$('.job').map((el,i)=>({el,v:$('video',el),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(7.5),push=spring(4.5);
+let W=0,H=0,span=0,hot=-1;
+const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;aim(true)};
+const aim=jump=>{const r=row.getBoundingClientRect(),from=H*1.08,to=Math.max(-H*.08,r.top+scrollY-(document.documentElement.scrollHeight-H)),q=cl((from-r.top)/(from-to),-.1,1.1);go.t=mix(W*.3,-span-W*.64,q);if(jump===true)go.put(go.t)};
+const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);push.step(d)}
+ jobs.forEach((j,i)=>{const hov=hot===i;j.z.t=hov?70:hot>=0?-26:0;j.tx.t=hov?-j.py*7:0;j.ty.t=hov?j.px*9:0;for(let k=0;k<n;k++){j.z.step(d);j.tx.step(d);j.ty.step(d)}
+  const x=j.at+go.x+push.x*(1+(i%3)*.35),u=cl(x/(W*.62),-1,1),y=W*(-.045+.085*u*u),bob=Math.sin(t*.78+i*1.9)*W*.0085,vis=Math.abs(x)<W*.5+j.w;
+  if(vis!==j.on){j.on=vis;j.el.style.visibility=vis?'':'hidden';roll(j.v,vis)}if(!vis)return;
+  j.el.style.zIndex=hov?9:'';j.el.style.transform=`perspective(1200px) translate3d(${(x-j.w/2).toFixed(2)}px,${(y-j.h/2+bob).toFixed(2)}px,${j.z.x.toFixed(2)}px) rotateX(${j.tx.x.toFixed(2)}deg) rotateY(${(-u*8+j.ty.x+cl(go.v*.004,-7,7)).toFixed(2)}deg) rotate(${(u*8.5+j.lean+Math.sin(t*.55+i*1.3)*1.1).toFixed(2)}deg)`})};
+jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
+if(!calm)live(desk,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null})});
+
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
+const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
+addEventListener('scroll',scrolled,{passive:true});
+const all=()=>{lay();if(!calm)lay2()};pick(0);all();scrolled();addEventListener('resize',all);document.fonts&&document.fonts.ready.then(all);
 })();

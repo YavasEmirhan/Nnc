@@ -7,7 +7,8 @@ Preview: https://yavasemirhan.github.io/Nnc/
 - `index.html` the home page
 - `assets/site.css` design, `assets/site.js` the hero, `assets/sections.js` Services and Work
 - `assets/*.mp4` the videos of the hero window: `rest-*` are light files for the small window, `film-*` and `newyear*` for the opened one. The order is `LIST` in `assets/site.js`. Give a changed video a new name, otherwise returning visitors keep seeing the old one
-- `assets/svc-*` the two pieces beside each service, `assets/work-*` the five pieces in Work, `assets/brand-*` client logos
+- `assets/svc-*` the two pieces beside each service, `assets/work-*` the pieces in Work, `assets/brand-*` client logos
+- add `?light` to the address to see Services and Work on white
 
 The page carries `noindex` while it is a preview. Remove it before moving to the main domain.
 
