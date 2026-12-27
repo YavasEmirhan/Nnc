@@ -6,8 +6,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 /* Every size in the hero hangs on one number: the width of the logo.
    The film is 74.6% of it, so its left edge falls in the space between "creative" and "agency". */
-.hero{--lw:min(76vw,122vh);--lh:calc(var(--lw)*.20125);--top:clamp(76px,10.5vh,124px);--fw:calc(var(--lw)*.746);--fh:calc(var(--fw)*.5625);--ft:calc(var(--top) + var(--lh)*.70);
- position:relative;height:100vh;height:100svh;min-height:calc(var(--ft) + var(--fh) + 116px);overflow:hidden;background:var(--sail)}
+.hero{--lw:min(76vw,113vh);--lh:calc(var(--lw)*.20125);--top:clamp(76px,10.5vh,124px);--fw:calc(var(--lw)*.746);--fh:calc(var(--fw)*.5625);--ft:calc(var(--top) + var(--lh)*.70);
+ position:relative;height:100vh;height:100svh;min-height:calc(var(--ft) + var(--fh) + 156px);overflow:hidden;background:var(--sail)}
 .mark{display:block;width:var(--lw);height:var(--lh)}
 .dark{position:absolute;left:calc(50% - var(--lw)/2);top:var(--top);color:var(--navy);--beam:var(--gold)}
 .film{position:absolute;left:0;top:0;width:var(--fw);height:var(--fh);overflow:hidden;background:var(--ink);z-index:2;transform:translate(calc(50vw - 50%),var(--ft))}
@@ -21,12 +21,14 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .close{position:absolute;font-weight:700;font-size:18px;line-height:1}
 .play:focus-visible,.close:focus-visible{outline-color:var(--gold);outline-offset:-5px}
 .open .close{right:18px;top:18px;padding:15px 18px 13px;background:var(--ink);color:var(--sail);min-height:46px;z-index:2}.close:hover{background:var(--gold);color:var(--ink)}.close[hidden]{display:none}
+/* the slogan: letters are windows onto the night sky (drawn in site.js) */
+.say{position:absolute;color:transparent;font-size:1px;line-height:1;user-select:none}.say canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .foot{z-index:1;position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(22px,4vh,44px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px}
-.foot p{max-width:25em;text-wrap:pretty;line-height:1.42}.foot strong{display:block;font-weight:700}
+.foot p{max-width:37em;text-wrap:pretty;line-height:1.42}.foot strong{display:block;font-weight:700}
 .act{display:flex;align-items:center;gap:30px;white-space:nowrap;font-weight:700}.tel{border-bottom:2px solid;line-height:1.25}.tel:hover{border-color:var(--gold)}
 .btn{background:var(--navy);color:var(--sail);padding:18px 24px 15px;line-height:1;transition:background .25s,color .25s}.btn:hover{background:var(--gold);color:var(--ink)}
 @media(max-width:760px),(max-aspect-ratio:4/5){
- .hero{--lw:min(100vw - var(--pad)*2,70vh);--top:clamp(76px,12svh,150px);--fw:min(calc(var(--lw)*.86),42svh);--fh:min(calc(var(--fw)*1.25),calc(100svh - var(--ft) - 212px));--ft:calc(var(--top) + var(--lh)*.66);min-height:calc(var(--ft) + var(--fh) + 200px)}
+ .hero{--lw:min(100vw - var(--pad)*2,70vh);--top:clamp(76px,12svh,150px);--fw:min(calc(var(--lw)*.86),42svh);--fh:min(calc(var(--fw)*1.25),calc(100svh - var(--ft) - 290px));--ft:calc(var(--top) + var(--lh)*.66);min-height:calc(var(--ft) + var(--fh) + 282px)}
  .tag{display:none}
  .foot{flex-direction:column;align-items:stretch;gap:18px}.act{justify-content:space-between;gap:16px}}
 @media(max-width:360px){.act{font-size:16px}.btn{padding:17px 18px 14px}}
