@@ -5,7 +5,7 @@ const [cb,cf]=$$('.deep canvas'),gb=cb.getContext('2d'),gf=cf.getContext('2d'),l
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ph=(t,a,b)=>cl((t-a)/(b-a)),soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,TAU=Math.PI*2;
 let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const small0=()=>innerWidth<=820,W0=()=>small0()?2600:5200;
 /* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: its length, TURN: when the camera sets off */
-const F=+film.dataset.s,TURN=[4.7,7.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
+const F=+film.dataset.s,TURN=[5.76,8.99],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
 let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0;
 const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,sea,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
@@ -72,7 +72,7 @@ const spark=(x,y,r,a)=>{gf.save();gf.globalCompositeOperation='lighter';gf.globa
 /* ---- one frame ---- */
 const show=(e,v)=>{e.style.opacity=v;e.style.visibility=v>0?'visible':'hidden'};
 const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)});
- const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2)/.5,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.6,5.2)));
+ const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2.36)/.62,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.84,6.32)));
  if(still<1){const at=[.5,.62,near,x+jx+sx*5*(near>1.02?1:0),(H-ih)/2+.62*ih+jy];cam(film,...at);show(film,t>0?1:0);show(rock,t<.4?1:0);cam(rock,...at)}else{show(film,0);show(rock,0)}
  if(t<=F-.3)show(sea,0);
  show(top,still);show(shaft,t>=F-.2?1:0);shaft.style.opacity=still;
