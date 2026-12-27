@@ -15,7 +15,7 @@ const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),wo
 const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,pics:[...$('.skin',el).children],x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
 let now=-1,near=false,top=1,spots=[],mx=0,my=0;
 const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];c.x.t=s[0];c.y.t=s[1];if(jump||calm){c.x.put(s[0]);c.y.put(s[1])}});if(calm)draw(0,0,0)};
-const lay=()=>{const phone=step.matches,w=duo[0].el.offsetWidth,h=duo[0].el.offsetHeight,W=stage.clientWidth;list.style.paddingTop=phone?h*1.24+'px':'';
+const lay=()=>{const phone=step.matches,w=duo[0].el.offsetWidth,h=duo[0].el.offsetHeight,W=stage.clientWidth;duo.forEach(c=>{c.w=w;c.h=h});list.style.paddingTop=phone?h*1.24+'px':'';
  const b=stage.getBoundingClientRect(),R=words.map(q=>{const r=q.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width/2,h:r.height}});
  spots=R.map(r=>phone?[[W/2-w*.53,h*.54],[W/2+w*.53,h*.6]]:[-1,1].map(s=>{/* clear of the word itself and of longer neighbours the print would touch */
   const reach=Math.max(...R.filter(q=>Math.abs(q.y-r.y)<h/2+q.h*.42).map(q=>q.w)),x=r.x+s*(reach+w/2+W*.012);return[cl(x,w*.38,W-w*.38),r.y-r.h*.02]}));place(true)};
@@ -23,7 +23,7 @@ const show=i=>{duo.forEach(c=>{const v=c.pics[i];v.style.zIndex=++top;if(!calm)v
 const pick=i=>{if(i===now)return;const first=now<0;now=i;words.forEach((w,k)=>w.classList.toggle('on',k===i));notes.forEach((n,k)=>n.classList.toggle('on',k===i));show(i);place(first);if(step.matches&&!first)duo.forEach(c=>{c.y.v-=150;c.x.v+=c.side*60})};
 const draw=(d,n,t)=>{duo.forEach((c,i)=>{for(let k=0;k<n;k++){c.x.step(d);c.y.step(d);c.rx.step(d);c.ry.step(d)}
  /* leans with its own speed, drifts a little when at rest, turns towards the cursor */
- c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.el.offsetWidth,h=c.el.offsetHeight,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*h*.055*f,sway=Math.sin(t*.62+i*1.7)*1.3*f;
+ c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.w,h=c.h,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*h*.055*f,sway=Math.sin(t*.62+i*1.7)*1.3*f;
  c.el.style.transform=`translate3d(${(c.x.x-w/2).toFixed(2)}px,${(c.y.x-h/2+bob).toFixed(2)}px,0) perspective(900px) rotateX(${c.rx.x.toFixed(2)}deg) rotateY(${c.ry.x.toFixed(2)}deg) rotate(${(c.side*6+sway+cl(c.x.v*.006,-5,5)).toFixed(2)}deg)`})};
 const goTo=i=>{const y=svc.getBoundingClientRect().top+scrollY,room=svc.offsetHeight-innerHeight;scrollTo({top:y+room*(i+.5)/words.length,behavior:'smooth'})};
 words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!step.matches)pick(i)});w.addEventListener('focus',()=>{if(!step.matches||w.matches(':focus-visible'))pick(i)});w.onclick=()=>step.matches&&!calm?goTo(i):pick(i)});
@@ -31,16 +31,16 @@ live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.fo
 
 /* ---------- work: the pieces pass in front of the text on a shallow arc, moved by the scroll and by the cursor ---------- */
 const desk=$('.desk'),row=$('.jobs'),jobs=$$('.job').map((el,i)=>({el,v:$('video',el),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(7.5),push=spring(4.5);
-let W=0,H=0,span=0,hot=-1;
-const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;aim(true)};
-const aim=jump=>{const r=row.getBoundingClientRect(),from=H*1.08,to=Math.max(-H*.08,r.top+scrollY-(document.documentElement.scrollHeight-H)),q=cl((from-r.top)/(from-to),-.1,1.1);go.t=mix(W*.3,-span-W*.64,q);if(jump===true)go.put(go.t)};
+let W=0,H=0,span=0,hot=-1,rowY=0,last2=0;
+const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;rowY=row.getBoundingClientRect().top+scrollY;last2=document.documentElement.scrollHeight-H;aim(true)};
+const aim=jump=>{const y=rowY-scrollY,from=H*1.08,to=Math.max(-H*.08,rowY-last2),q=cl((from-y)/(from-to),-.1,1.1);go.t=mix(W*.3,-span-W*.64,q);if(jump===true)go.put(go.t)};
 const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);push.step(d)}
  jobs.forEach((j,i)=>{const hov=hot===i;j.z.t=hov?70:hot>=0?-26:0;j.tx.t=hov?-j.py*7:0;j.ty.t=hov?j.px*9:0;for(let k=0;k<n;k++){j.z.step(d);j.tx.step(d);j.ty.step(d)}
   const x=j.at+go.x+push.x*(1+(i%3)*.35),u=cl(x/(W*.62),-1,1),y=W*(-.045+.085*u*u),bob=Math.sin(t*.78+i*1.9)*W*.0085,vis=Math.abs(x)<W*.5+j.w;
-  if(vis!==j.on){j.on=vis;j.el.style.visibility=vis?'':'hidden';roll(j.v,vis)}if(!vis)return;
+  if(vis!==j.on){j.on=vis;j.el.style.visibility=vis?'visible':'hidden';roll(j.v,vis)}if(!vis)return;
   j.el.style.zIndex=hov?9:'';j.el.style.transform=`perspective(1200px) translate3d(${(x-j.w/2).toFixed(2)}px,${(y-j.h/2+bob).toFixed(2)}px,${j.z.x.toFixed(2)}px) rotateX(${j.tx.x.toFixed(2)}deg) rotateY(${(-u*8+j.ty.x+cl(go.v*.004,-7,7)).toFixed(2)}deg) rotate(${(u*8.5+j.lean+Math.sin(t*.55+i*1.3)*1.1).toFixed(2)}deg)`})};
 jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
-if(!calm)live(desk,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null})});
+if(!calm)live(desk,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
 
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
