@@ -70,7 +70,7 @@ h2,h3{font-weight:700;line-height:1.1;letter-spacing:-.015em}
 .pc::after{content:"";position:absolute;inset:0;background:var(--navy);opacity:var(--dark,.74)}
 .pc:focus-visible{outline-color:var(--gold)}
 .work h2{position:absolute;left:var(--pad);bottom:clamp(26px,5svh,56px);max-width:8.6em;font-size:clamp(30px,3.3vw,54px)}
-.cap{position:absolute;right:var(--pad);bottom:clamp(26px,5svh,56px);text-align:right;font-size:clamp(18px,1.45vw,22px);line-height:1.35;max-width:15em}
+.cap{position:absolute;right:var(--pad);bottom:clamp(26px,5svh,56px);text-align:right;font-size:clamp(18px,1.45vw,22px);line-height:1.35;max-width:18em;text-wrap:balance}
 .cap strong{display:block;font-weight:700}.cap span{display:block;transition:opacity .2s}
 @property --sweep{syntax:"<number>";inherits:true;initial-value:.5}
 .brands{padding:clamp(64px,11svh,130px) var(--pad) clamp(80px,14svh,170px);text-align:center;position:relative;overflow:hidden}

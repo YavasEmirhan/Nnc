@@ -29,7 +29,7 @@ let P=[],lamp={},pos=0,want=0,hov=-1,lit=-1,strip=false,raf=0,seen=false,X=0;
 const set=()=>{const W=pin.clientWidth,H=pin.clientHeight;strip=W<=820;const phone=strip;
  const L=phone?H*.2:H*.3;lh.style.cssText=`height:${L}px;left:${W/2-L*.1358}px;top:${H-L+2}px`;lamp={x:W/2,y:H-L*.772};
  if(phone){const ph=Math.min(H*(H<700?.41:.46),W*1.25,520),top=Math.max(H*.08+(W>600?128:116),(lamp.y-ph)*.62);let x=0;P=pcs.map((c,i)=>{const w=ph*(c.classList.contains('post')?.8:.5625);if(i)x+=w/2;const q={x,y:top+ph/2,w,h:ph,a:0};x+=w/2+16;return q})}
- else{const ph=Math.min(H*.37,W*.24),rx=Math.min(W*.4,H*.86),ry=Math.min(lamp.y-ph/2-Math.max(28,H*.05),rx*1.12);
+ else{const ph=Math.min(H*.37,W*.21),rx=Math.min(W*.42,H*.88),ry=Math.min(lamp.y-ph/2-Math.max(28,H*.05),rx*1.12);
   P=pcs.map((c,i)=>{const t=[-64,-33,0,33,64][i]*Math.PI/180;return{x:W/2+Math.sin(t)*rx,y:lamp.y-Math.cos(t)*ry,w:ph*(c.classList.contains('post')?.8:.5625),h:ph,a:[-9,-4.5,0,4.5,9][i]}})}
  P.forEach((q,i)=>{pcs[i].style.width=q.w+'px';pcs[i].style.height=q.h+'px'});aim();paint()};
 const aim=()=>{const r=run.getBoundingClientRect(),H=innerHeight,p=calm?.5:cl(-r.top/Math.max(1,r.height-H)),f=p*(N-1)*1.04-.02,i=Math.floor(cl(f,0,N-1.001));want=hov>=0?hov:cl(i+soft(cl((f-i-.28)/.44)),0,N-1);
