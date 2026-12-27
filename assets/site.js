@@ -4,7 +4,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,tall=matchMedia
 
 /* ---------- two videos: a light loop at sea for the small window, the full film only when opened ---------- */
 const src=()=>tall.matches?'tall':'wide';
-const load=()=>{const n=src();if(vid.dataset.n===n)return;vid.dataset.n=n;vid.poster='assets/loop-'+n+'.jpg';vid.src='assets/loop-'+n+'.mp4';if(!calm)vid.play().catch(()=>{})};
+const load=()=>{const n=src();if(vid.dataset.n===n)return;vid.dataset.n=n;vid.poster='assets/rest-'+n+'-2.jpg';vid.src='assets/rest-'+n+'-2.mp4';if(!calm)vid.play().catch(()=>{})};
 /* the opened film is a playlist. To add a video, add a line: wide = file for laptops, tall = file for phones,
    upright = true for a vertical video (the window then turns upright and shows all of it) */
 const LIST=[{wide:'film-wide',tall:'film-tall'},{wide:'newyear',tall:'newyear-s',upright:true}];
