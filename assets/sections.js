@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* Two playing videos make Chrome slow the whole page down to 30 frames. So the clips play out of sight and are drawn onto a
    canvas; the page keeps its full frame rate. They load and play only while they can be seen */
-const screen=v=>{if(calm||!v.requestVideoFrameCallback)return v;const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});c.width=c.height=0;c.style.background=`url(${v.poster}) center/cover`;v.after(c);v.style.visibility='hidden';c.clip=v;
+const screen=v=>{if(calm||!v.requestVideoFrameCallback)return v;const c=document.createElement('canvas'),g=c.getContext('2d');/* see-through until the first frame, so the still picture behind it shows */c.style.background=`url(${v.poster}) center/cover`;v.after(c);v.style.visibility='hidden';c.clip=v;
  const f=()=>{if(v.videoWidth&&c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}g.drawImage(v,0,0);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);return c};
 const roll=(el,on)=>{const v=el&&(el.clip||el);if(!v||v.tagName!=='VIDEO')return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
 /* a spring without bounce. It keeps its speed when the target changes on the way, so nothing ever snaps. w = how quick */
@@ -45,7 +45,7 @@ const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);pu
   if(vis!==j.on){j.on=vis;j.el.style.visibility=vis?'visible':'hidden';roll(j.v,vis)}if(!vis)return;
   j.el.style.zIndex=hov?9:'';j.el.style.transform=`perspective(1200px) translate3d(${(x-j.w/2).toFixed(2)}px,${(y-j.h/2+bob).toFixed(2)}px,${j.z.x.toFixed(2)}px) rotateX(${j.tx.x.toFixed(2)}deg) rotateY(${(-u*8+j.ty.x+cl(go.v*.004,-7,7)).toFixed(2)}deg) rotate(${(u*8.5+j.lean+Math.sin(t*.55+i*1.3)*1.1).toFixed(2)}deg)`})};
 jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
-if(!calm)live(hold,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
+if(!calm)live(hold,draw2,on=>{if(on)jobs.forEach(j=>{const v=j.v&&(j.v.clip||j.v);if(v&&!v.src){v.preload='auto';v.src=v.dataset.src}});else jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
 
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
