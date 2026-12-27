@@ -14,8 +14,9 @@ const cam=(el,u,v,s,x,y)=>{const w=iw*s,h=ih*s,X=w>=W?cl(x-u*w,W-w,0):x-u*w,Y=h>
 const PY=1.75,sky=(()=>{const b=atob(window.SKY||''),n=b.length/6,c=(i,k)=>b.charCodeAt(i*6+k);return Array.from({length:n},(_,i)=>{const X=(c(i,0)*256+c(i,1))/65535-.5,Y=(c(i,2)*256+c(i,3))/131070*.5625,R=Math.hypot(X,PY-Y);return[R,Math.atan2(X,PY-Y),2*Math.asin(.5/R),c(i,4)/51,c(i,5)/255,rnd()*TAU,.7+rnd()*2]})})();
 let spin=0,fall=null,nextFall=4;
 const starAt=(cc,q)=>{let a=q[1]+spin;const h=q[2]/2;a=((a+h)%q[2]+q[2])%q[2]-h;return[.5+q[0]*Math.sin(a),(PY-q[0]*Math.cos(a))/.5625]};
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);[[0,1],[.3,.92],[.5,.45],[.75,.1],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(232,240,250,${a})`));g.fillStyle=r;g.fillRect(0,0,32,32);return c})();
 const LV=9,stars=(g,cc,al,d)=>{const k=cc.w/2720,B=Array.from({length:LV},()=>[]);
- for(const q of sky){const[u,v]=starAt(cc,q),f=soft(cl((.3435-v)/.05));if(f<=0)continue;const[x,y]=cc.at(u,v);if(x<-3||x>W+3||y<-3)continue;let r=q[3]*k*1.12,a=q[4]*f*(.72+.28*Math.sin(clock*q[6]+q[5]));if(r<.6){a*=r*r/.36;r=.6}const i=Math.min(LV-1,Math.floor(a*LV*1.15));if(a>.03)B[i].push(x,y,r)}
+ for(const q of sky){const[u,v]=starAt(cc,q),f=soft(cl((.3435-v)/.05));if(f<=0)continue;const[x,y]=cc.at(u,v);if(x<-3||x>W+3||y<-3)continue;let r=q[3]*k*.86,a=q[4]*f*(.72+.28*Math.sin(clock*q[6]+q[5]));if(r<.6){a*=r*r/.36;r=.6}const i=Math.min(LV-1,Math.floor(a*LV*1.15));if(a<=.03)continue;if(r>.95){const R=r*2;g.globalAlpha=Math.min(1,a)*al;g.drawImage(dot,x-R,y-R,R*2,R*2)}else B[i].push(x,y,r)}g.globalAlpha=1;
  B.forEach((v,i)=>{if(!v.length)return;g.fillStyle=`rgba(226,236,248,${((i+.6)/LV*al).toFixed(3)})`;g.beginPath();for(let j=0;j<v.length;j+=3){g.moveTo(v[j]+v[j+2],v[j+1]);g.arc(v[j],v[j+1],v[j+2],0,TAU)}g.fill()});
  /* once in a while a shooting star */
  if(al>=1){if(!fall&&(nextFall-=d)<0)fall={u:.08+rnd()*.7,v:.03+rnd()*.12,a:.28+rnd()*.3,s:rnd()<.5?-1:1,p:0};
