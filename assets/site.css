@@ -12,8 +12,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .dark{position:absolute;left:calc(50% - var(--lw)/2);top:var(--top);color:var(--navy);--beam:var(--gold)}
 .film{position:absolute;left:0;top:0;width:var(--fw);height:var(--fh);overflow:hidden;background:var(--ink);z-index:2;transform:translate(calc(50vw - 50%),var(--ft))}
 .film.js{transform:none}
-.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.full{opacity:0;transition:opacity 1s}.rolling .full.show{opacity:1}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}.film video.show{opacity:1}
 /* while the film is open the page behind it steps back */
 .dark,.say,.foot{transition:opacity .45s}.on .dark,.on .say,.on .foot{opacity:0}
 /* same logo again, in gold, pinned to the page: only the part under the film shows */
