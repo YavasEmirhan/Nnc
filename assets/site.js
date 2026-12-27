@@ -26,7 +26,7 @@ const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 const set=o=>{if(o===open)return;open=o;from=k;t0=performance.now();film.classList.toggle('open',o);close.hidden=!o;play.setAttribute('aria-label',o?'Close the film':'Watch the film, large');foot.inert=o;
  document.documentElement.style.overflow=o?'hidden':'';if(o){scrollTo({top:0,behavior:'instant'});roll();close.focus({preventScroll:true})}else{unroll();play.focus({preventScroll:true})}run()};
 play.onclick=()=>set(!open);close.onclick=()=>set(false);addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
-if(!calm)hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=(e.clientX/W-.5)*24;my=(e.clientY/H-.5)*18;run()});
+if(!calm)hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=(e.clientX/W-.5)*10;my=(e.clientY/H-.5)*18;run()});
 addEventListener('resize',()=>{load();size()});load();size();if(!calm){riseT=performance.now()+250;run()}
 new IntersectionObserver(e=>{if(calm||open)return;e[0].isIntersecting?vid.play().catch(()=>{}):vid.pause()}).observe(film);
 
