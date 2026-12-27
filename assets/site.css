@@ -100,8 +100,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .cam img{position:absolute;display:block}
 .cam .all{left:0;top:0;width:100%;height:100%}
 .cam.w{visibility:hidden}.js .cam.w{visibility:visible}
-.js .cam.t,.js .cam.s,.js .cam.f{visibility:hidden}
-.cam.f{display:block;object-fit:cover}
+.js .cam.t,.js .cam.s,.js .cam.f,.js .cam.l{visibility:hidden}
+.cam.f,.cam.l{display:block;object-fit:cover}
 .shaft{left:43.015%;top:11.765%;width:14.338%;height:81.699%}
 .deep canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .deep::before{content:"";position:absolute;inset:0 0 auto;height:26%;z-index:5;pointer-events:none;background:linear-gradient(var(--navy),transparent);opacity:var(--join,1)}
