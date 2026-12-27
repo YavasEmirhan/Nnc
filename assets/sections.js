@@ -33,20 +33,22 @@ words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='
 live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.forEach(c=>c.pics.forEach((q,k)=>roll(q,on&&k===now)))});
 
 /* ---------- work: the pieces pass in front of the text on a shallow arc, moved by the scroll and by the cursor ---------- */
-const desk=$('.desk'),row=$('.jobs'),jobs=$$('.job').map((el,i)=>({el,v:(q=>q&&screen(q))($('video',el)),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(7.5),push=spring(4.5);
-let W=0,H=0,span=0,hot=-1,rowY=0,last2=0;
-const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;rowY=row.getBoundingClientRect().top+scrollY;last2=document.documentElement.scrollHeight-H;aim(true)};
-const aim=jump=>{const y=rowY-scrollY,from=H*1.08,to=Math.max(-H*.08,rowY-last2),q=cl((from-y)/(from-to),-.1,1.1);end=cl((rowY-last2)/(H*.4));/* where the page ends here, the last pieces stay in view */go.t=mix(W*.3,-span+W*mix(-.64,.2,end),q);if(jump===true)go.put(go.t)};
+const work=$('.work'),hold=$('.work-pin'),jobs=$$('.job').map((el,i)=>({el,v:(q=>q&&screen(q))($('video',el)),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(10),push=spring(4.5);
+let W=0,H=0,span=0,hot=-1,from=0,room=1;
+const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;
+ /* the section holds still once all of it has arrived; only then does the scroll move the pieces, forwards or backwards */
+ const tall=hold.offsetHeight-H;room=Math.max(H*.9,(span+W*.92)/1.7);hold.style.top=Math.min(0,-tall)+'px';work.style.height=hold.offsetHeight+room+'px';from=work.getBoundingClientRect().top+scrollY+Math.max(0,tall);aim(true)};
+const aim=jump=>{go.t=mix(W*.4,-span-W*.52,cl((scrollY-from)/room));if(jump===true)go.put(go.t)};
 const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);push.step(d)}
  jobs.forEach((j,i)=>{const hov=hot===i;j.z.t=hov?70:hot>=0?-26:0;j.tx.t=hov?-j.py*7:0;j.ty.t=hov?j.px*9:0;for(let k=0;k<n;k++){j.z.step(d);j.tx.step(d);j.ty.step(d)}
   const x=j.at+go.x+push.x*(1+(i%3)*.35),u=cl(x/(W*.62),-1,1),y=W*(-.045+.085*u*u),bob=Math.sin(t*.78+i*1.9)*W*.0085,vis=Math.abs(x)<W*.5+j.w;
   if(vis!==j.on){j.on=vis;j.el.style.visibility=vis?'visible':'hidden';roll(j.v,vis)}if(!vis)return;
   j.el.style.zIndex=hov?9:'';j.el.style.transform=`perspective(1200px) translate3d(${(x-j.w/2).toFixed(2)}px,${(y-j.h/2+bob).toFixed(2)}px,${j.z.x.toFixed(2)}px) rotateX(${j.tx.x.toFixed(2)}deg) rotateY(${(-u*8+j.ty.x+cl(go.v*.004,-7,7)).toFixed(2)}deg) rotate(${(u*8.5+j.lean+Math.sin(t*.55+i*1.3)*1.1).toFixed(2)}deg)`})};
 jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
-if(!calm)live(desk,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
+if(!calm)live(hold,draw2,on=>{if(!on)jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
 
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
 addEventListener('scroll',scrolled,{passive:true});
-const all=()=>{lay();if(!calm)lay2()};pick(0);all();scrolled();addEventListener('resize',all);document.fonts&&document.fonts.ready.then(all);
+let seenW=0;const all=()=>{lay();if(!calm)lay2();seenW=innerWidth};pick(0);all();scrolled();addEventListener('resize',()=>{/* on phones the address bar comes and goes while scrolling */if(!step.matches||innerWidth!==seenW)all()});document.fonts&&document.fonts.ready.then(all);
 })();
