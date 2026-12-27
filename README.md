@@ -6,7 +6,7 @@ Preview: https://yavasemirhan.github.io/Nnc/
 
 - `index.html` the home page
 - `assets/site.css`, `assets/site.js` design and behavior
-- `assets/film-wide.mp4`, `assets/film-tall.mp4` the film in the hero (wide for laptops, tall for phones), loaded only when opened
+- `assets/film-*.mp4`, `assets/newyear*.mp4` the videos played one after another when the window is opened. The order is `LIST` in `assets/site.js`
 - `assets/loop-wide.mp4`, `assets/loop-tall.mp4` the light loop in the small window, with `.jpg` covers
 
 The page carries `noindex` while it is a preview. Remove it before moving to the main domain.
