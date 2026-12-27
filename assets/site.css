@@ -48,7 +48,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .bar p::before{content:"";display:inline-block;width:1.15em;height:.46em;margin-right:.45em;background:var(--gold);clip-path:polygon(0 0,100% 30%,100% 70%,0 100%);vertical-align:.08em}
 /* a print lying on the page: small radius, wide soft shadow */
 .skin{position:relative;width:100%;height:100%;overflow:hidden;border-radius:clamp(3px,.3vw,5px);background:var(--ink)}
-.skin img,.skin video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.skin img,.skin video,.skin canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .duo,.job{border-radius:clamp(3px,.3vw,5px);box-shadow:0 1.6vw 2.6vw .3vw var(--drop),0 3.6vw 6vw var(--drop2)}
 
 .svc{--fs:clamp(56px,min(10.2vw,13.4svh),176px)}

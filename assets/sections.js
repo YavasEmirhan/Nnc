@@ -1,8 +1,11 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
-/* videos load and play only while they can be seen */
-const roll=(v,on)=>{if(!v||v.tagName!=='VIDEO')return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
+/* Two playing videos make Chrome slow the whole page down to 30 frames. So the clips play out of sight and are drawn onto a
+   canvas; the page keeps its full frame rate. They load and play only while they can be seen */
+const screen=v=>{if(calm||!v.requestVideoFrameCallback)return v;const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});c.width=c.height=0;c.style.background=`url(${v.poster}) center/cover`;v.after(c);v.style.visibility='hidden';c.clip=v;
+ const f=()=>{if(v.videoWidth&&c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}g.drawImage(v,0,0);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);return c};
+const roll=(el,on)=>{const v=el&&(el.clip||el);if(!v||v.tagName!=='VIDEO')return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
 /* a spring without bounce. It keeps its speed when the target changes on the way, so nothing ever snaps. w = how quick */
 const spring=w=>({x:0,v:0,t:0,step(d){const a=w*w*(this.t-this.x)-2*w*this.v;this.v+=a*d;this.x+=this.v*d;return this.x},put(x){this.x=this.t=x;this.v=0}});
 /* one clock for both sections, it sleeps when neither is on screen */
@@ -12,7 +15,7 @@ const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e[0].isIntersectin
 
 /* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
 const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
-const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,pics:[...$('.skin',el).children],x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
+const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,pics:[...$('.skin',el).children].map(q=>q.tagName==='VIDEO'?screen(q):q),x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
 let now=-1,near=false,top=1,spots=[],mx=0,my=0;
 const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];c.x.t=s[0];c.y.t=s[1];if(jump||calm){c.x.put(s[0]);c.y.put(s[1])}});if(calm)draw(0,0,0)};
 const lay=()=>{const phone=step.matches,w=duo[0].el.offsetWidth,h=duo[0].el.offsetHeight,W=stage.clientWidth;duo.forEach(c=>{c.w=w;c.h=h});list.style.paddingTop=phone?h*1.24+'px':'';
@@ -30,10 +33,10 @@ words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='
 live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.forEach(c=>c.pics.forEach((q,k)=>roll(q,on&&k===now)))});
 
 /* ---------- work: the pieces pass in front of the text on a shallow arc, moved by the scroll and by the cursor ---------- */
-const desk=$('.desk'),row=$('.jobs'),jobs=$$('.job').map((el,i)=>({el,v:$('video',el),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(7.5),push=spring(4.5);
+const desk=$('.desk'),row=$('.jobs'),jobs=$$('.job').map((el,i)=>({el,v:(q=>q&&screen(q))($('video',el)),z:spring(8),tx:spring(8),ty:spring(8),lean:[2.4,-1.6,1.4,-2.2,2,-1.2][i%6],on:false})),go=spring(7.5),push=spring(4.5);
 let W=0,H=0,span=0,hot=-1,rowY=0,last2=0;
 const lay2=()=>{W=document.documentElement.clientWidth;H=innerHeight;const gap=W*(W<=820?.1:.085);let x=0;jobs.forEach((j,i)=>{j.w=j.el.offsetWidth;j.h=j.el.offsetHeight;if(i)x+=j.w/2;j.at=x;x+=j.w/2+gap});span=jobs[jobs.length-1].at;rowY=row.getBoundingClientRect().top+scrollY;last2=document.documentElement.scrollHeight-H;aim(true)};
-const aim=jump=>{const y=rowY-scrollY,from=H*1.08,to=Math.max(-H*.08,rowY-last2),q=cl((from-y)/(from-to),-.1,1.1);go.t=mix(W*.3,-span-W*.64,q);if(jump===true)go.put(go.t)};
+const aim=jump=>{const y=rowY-scrollY,from=H*1.08,to=Math.max(-H*.08,rowY-last2),q=cl((from-y)/(from-to),-.1,1.1);end=cl((rowY-last2)/(H*.4));/* where the page ends here, the last pieces stay in view */go.t=mix(W*.3,-span+W*mix(-.64,.2,end),q);if(jump===true)go.put(go.t)};
 const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);push.step(d)}
  jobs.forEach((j,i)=>{const hov=hot===i;j.z.t=hov?70:hot>=0?-26:0;j.tx.t=hov?-j.py*7:0;j.ty.t=hov?j.px*9:0;for(let k=0;k<n;k++){j.z.step(d);j.tx.step(d);j.ty.step(d)}
   const x=j.at+go.x+push.x*(1+(i%3)*.35),u=cl(x/(W*.62),-1,1),y=W*(-.045+.085*u*u),bob=Math.sin(t*.78+i*1.9)*W*.0085,vis=Math.abs(x)<W*.5+j.w;
