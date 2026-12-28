@@ -6,7 +6,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,tall=matchMedia
    To add a video, add a line. rest = light file for the small window, full = file for the opened window; wide for laptops,
    tall for phones. upright = true for a vertical video: the window first turns to 9:16, then the video comes in. ---------- */
 const LIST=[
- {rest:{wide:'voyage-1-s',tall:'voyage-1-tall-s'},full:{wide:'voyage-1',tall:'voyage-1-tall'},cover:true},
+ {rest:{wide:'voyage-2-s',tall:'voyage-2-tall-s'},full:{wide:'voyage-2',tall:'voyage-2-tall'},cover:true},
  {rest:{wide:'newyear-s',tall:'newyear-s'},full:{wide:'newyear',tall:'newyear-s'},upright:true}];
 const FADE=450,TURN=950,wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
 let open=false,at=0,job=0,on=null,vis=true;
