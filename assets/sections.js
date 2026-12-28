@@ -47,7 +47,10 @@ const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);pu
 jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
 if(!calm)live(hold,draw2,on=>{if(on)jobs.forEach(j=>{const v=j.v&&(j.v.clip||j.v);if(v&&!v.src){v.preload='auto';v.src=v.dataset.src}});else jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
 
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
+/* the lamp: warm light glides after the cursor and brings the relief out */
+const lamps=$$('.lamp').map(el=>({el,box:el.parentElement,x:spring(5.5),y:spring(5.5),on:false}));let cx=-1,cy=0;
+if(!calm)lamps.forEach(l=>live(l.box,(d,n)=>{const r=l.box.getBoundingClientRect(),inn=cx>=0&&cy>r.top&&cy<r.bottom;if(inn){l.x.t=cx-r.left;l.y.t=cy-r.top;if(!l.on){l.x.put(l.x.t);l.y.put(l.y.t)}}if(inn!==l.on){l.on=inn;l.el.classList.toggle('on',inn)}for(let k=0;k<n;k++){l.x.step(d);l.y.step(d)}l.el.style.transform=`translate3d(${l.x.x.toFixed(1)}px,${l.y.x.toFixed(1)}px,0)`}));
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;cx=e.clientX;cy=e.clientY;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});document.documentElement.addEventListener('pointerleave',()=>{cx=-1});
 const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
 addEventListener('scroll',scrolled,{passive:true});
 let seenW=0;const all=()=>{lay();if(!calm)lay2();seenW=innerWidth};pick(0);all();scrolled();addEventListener('resize',()=>{/* on phones the address bar comes and goes while scrolling */if(!step.matches||innerWidth!==seenW)all()});document.fonts&&document.fonts.ready.then(all);

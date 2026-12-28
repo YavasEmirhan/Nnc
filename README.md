@@ -14,3 +14,4 @@ Preview: https://yavasemirhan.github.io/Nnc/
 The page carries `noindex` while it is a preview. Remove it before moving to the main domain.
 
 Typeface: Anek Latin, SIL Open Font License (`assets/anek-latin-OFL.txt`).
+- `chart.webp` and `chart-2.webp` (squarer windows): embossed sea chart behind the hero, drawn from the public community area boundaries of the City of Chicago Data Portal; depth lines are decorative, not for navigation. `sea-1.webp` and `sea-2.webp`: one long relief that runs through Services and Work and meets where they touch.
