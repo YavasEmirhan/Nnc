@@ -2,7 +2,7 @@
    Galaxy(phone) gives null when the card cannot do it; the page then keeps its simpler ring */
 window.Galaxy=phone=>{
 const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});if(!gl)return null;
-const TW=2048,TH=256,N=phone?15000:46000,M0=.62,M1=1.38;
+const TW=2048,TH=256,N=phone?18000:60000,M0=.62,M1=1.38;
 const NOISE=`
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*p.y*7.13+p.x*3.1);}
 float vn(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);vec2 a=vec2(mod(i.x,w),i.y),b=vec2(mod(i.x+1.,w),i.y);return mix(mix(h2(a+.5),h2(b+.5),f.x),mix(h2(a+vec2(.5,1.5)),h2(b+vec2(.5,1.5)),f.x),f.y);}
@@ -14,9 +14,9 @@ float bell(float x,float c,float w){x=(x-c)/w;return exp(-x*x);}
 void main(){float u=gl_FragCoord.x/${TW}.,m=mix(${M0},${M1},gl_FragCoord.y/${TH}.);float t=u;
  float w1=fb(vec2(t*9.,m*7.),9.)-.5,w2=fb(vec2(t*21.,m*17.+5.),21.)-.5;float r=m+w1*.13+w2*.05;          /* the edges wander */
  float big=fb(vec2(t*5.,3.+m*1.5),5.);
- float p=bell(r,.985,.080)+.13*bell(r,.99,.20)+.62*bell(r,.868,.042)*smoothstep(.36,.62,fb(vec2(t*7.,41.),7.))+.55*bell(r,1.105,.04)*smoothstep(.40,.66,fb(vec2(t*6.,63.),6.));
+ float p=bell(r,.985,.090)+.13*bell(r,.99,.20)+.62*bell(r,.868,.042)*smoothstep(.36,.62,fb(vec2(t*7.,41.),7.))+.55*bell(r,1.105,.04)*smoothstep(.40,.66,fb(vec2(t*6.,63.),6.));
  float s=t*3.;vec2 q=vec2(t*34.,(m+t*0.)*30.+w1*5.);float c=fb(q+vec2(0.,w2*3.),34.);
- float d=p*smoothstep(.14,.80,c)*mix(.70,1.25,smoothstep(.30,.68,big));
+ float d=p*mix(.26,1.,smoothstep(.16,.78,c))*mix(.86,1.18,smoothstep(.30,.68,big));
  float l=1.-abs(2.*fb(vec2(t*18.,r*34.+w2*1.2+80.),18.)-1.);float lane=smoothstep(.66,.98,l)*bell(r,.985,.075)+.55*smoothstep(.60,.80,fb(vec2(t*40.,m*52.+120.),40.))*bell(r,.97,.08);
  float th=1.-abs(2.*fb(vec2(t*44.,r*78.+w1*1.5+200.),44.)-1.);float thr=pow(th,5.)*p;
  float kn=pow(smoothstep(.55,.86,fb(vec2(t*48.,m*40.+300.),48.)),1.6)*p;
@@ -28,7 +28,7 @@ float ad(float a){return mod(a-LA+3.14159265,TAU)-3.14159265;}
 float shown(float a){if(SEEN>=TAU)return 1.;float p=mod(LA-a,TAU);return clamp(max(1.-(p-SEEN)*4.,1.-(TAU-p)*7.),0.,1.);}
 vec4 dust(float a,float m){return textureLod(D,vec2(fract((a-T*.030)/TAU),(m-${M0})/${(M1-M0).toFixed(2)}),0.);}
 vec4 soft(float a,float m){return textureLod(D,vec2(fract((a-T*.030)/TAU),(m-${M0})/${(M1-M0).toFixed(2)}),${phone?'3.':'2.5'});}
-float shy(vec2 p){float k=1.;for(int i=0;i<6;i++){vec2 d=abs(p-L[i].xy);d.x=max(d.x-L[i].z+L[i].w*.6,0.);k*=1.-Q[i]*smoothstep(1.,.25,length(d)/(L[i].w*2.1));}return k;}
+float shy(vec2 p){float k=1.;for(int i=0;i<6;i++){vec2 d=abs(p-L[i].xy);d.x=max(d.x-L[i].z+L[i].w*.6,0.);k*=1.-Q[i]*smoothstep(1.,.0,length(d)/(L[i].w*3.1));}return k;}
 float rise(float a){return .014*sin(a*2.+T*.11)+.008*sin(a*5.-T*.17+1.);}  /* the sheet is not quite flat, it swells slowly */`;
 const QUAD=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -43,23 +43,23 @@ void main(){vec2 s=(vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)-O)/K;vec2 q=vec2(s.x
   float z=-h*.062;                                   /* height above the sheet, in ring widths */
   vec2 w=vec2(q.x/G.x,(q.y+z*G.x*CI)/G.y);float m=length(w),a=atan(w.y,w.x);float zz=(z-rise(a))/.0235;float v=exp(-zz*zz);if(v<.01)continue;
   vec4 n=soft(a,m+z*.25);n.g=mix(n.g,ln,.45)*.95;n.b=mix(n.b,th,.5);n.r*=mix(.84,1.2,th);float near=.5+.5*sin(a);
-  float d=n.r*v*mix(.95,1.12,near)*shown(a);float da=ad(a),lit=exp(-da*da*5.5),hot=exp(-da*da*34.);
+  float d=n.r*v*1.12*shown(a);float da=ad(a),lit=exp(-da*da*5.5),hot=exp(-da*da*34.);
   vec3 cool=mix(vec3(.17,.31,.56),vec3(.72,.77,.84),smoothstep(.22,.95,n.r))+vec3(.10,.04,-.03)*smoothstep(.5,.9,n.a);
   vec3 gold=mix(vec3(.88,.52,.13),vec3(1.,.86,.52),smoothstep(.15,.8,n.r));
-  vec3 c=mix(cool*mix(.86,1.,near),gold*1.12,clamp(lit*.92,0.,1.))+vec3(1.,.90,.62)*hot*.42;
+  vec3 c=mix(cool*mix(.86,1.,near),gold*1.12,clamp(lit*.92,0.,1.))+vec3(1.,.90,.62)*hot*.34;
   c*=.78+1.1*n.a+.8*n.b;
-  float ex=(d*.52+n.g*v*.42*shown(a)*smoothstep(.10,.42,n.r)*mix(.35,1.,near))*${phone?'.55':'.33'}*mix(.95,1.2,near);float al=1.-exp(-ex*1.35);
+  float ex=(d*.52+n.g*v*.42*shown(a)*smoothstep(.10,.42,n.r)*mix(.35,1.,near))*${phone?'.46':'.265'}*mix(.95,1.2,near);float al=1.-exp(-ex*1.35);
   vec3 em=c*(1.-n.g*.82);C+=(1.-A)*al*em;A+=(1.-A)*al*.86;if(A>.96)break;}
  /* light that hangs in the air round the dust */
  float a=atan(q.y/G.y,q.x/G.x),da=ad(a),x=(e-.985)/.15,on=shown(a);float ha=exp(-x*x)*on;vec3 H=mix(vec3(.22,.36,.60)*.105,vec3(1.,.70,.26)*.17,exp(-da*da*6.))*ha;
- C+=(1.-A)*H;A=max(A,max(C.r,max(C.g,C.b)));o=vec4(min(C,vec3(A)),A)*mix(1.,sh,.8);}`;
+ C+=(1.-A)*H;A=max(A,max(C.r,max(C.g,C.b)));o=vec4(min(C,vec3(A)),A)*mix(1.,sh,.62);}`;
 const GRAINV=`#version 300 es
 in vec4 g;/* angle, distance, height, size */in vec4 e;/* brightness, color, own pace, phase */out vec4 c;out float soft_;${COMMON}
 void main(){float a=g.x+T*(.030+e.z),m=g.y,s=sin(a);vec4 n=dust(a,m);float near=.5+.5*s,z=g.z+rise(a);
  vec2 q=vec2(cos(a)*m*G.x,s*m*G.y-z*G.x*CI);vec2 p=vec2(q.x*G.z-q.y*G.w,q.x*G.w+q.y*G.z)*K+O;gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0.,1.);
  float da=ad(a),lit=exp(-da*da*7.),hot=exp(-da*da*40.),tw=.80+.20*sin(T*(1.1+e.w)+e.w*40.),big=step(4.5,g.w);
  float sz=g.w*mix(.62,1.32,near)*K*clamp(G.x/520.,.72,1.35)*(1.+hot*.35);gl_PointSize=max(sz*2.6,1.4);soft_=big;
- float b=e.x*tw*shown(a)*mix(.62,1.,near)*(mix(.18,1.25,smoothstep(.02,.45,n.r))+n.a*.7)*(1.-n.g*.45)*(1.+lit*1.1+hot*.7);b*=mix(1.,.10+.75*lit,big)*shy(p);
+ float b=e.x*tw*shown(a)*mix(.80,1.,near)*(mix(.26,1.2,smoothstep(.02,.45,n.r))+n.a*.7)*(1.-n.g*.45)*(1.+lit*.75+hot*.35);b*=mix(1.,.10+.75*lit,big)*shy(p);
  if(sz*2.6<1.4)b*=pow(sz*2.6/1.4,2.);
  vec3 k=mix(mix(vec3(.62,.78,1.),vec3(1.,.97,.90),smoothstep(.0,.55,e.y)),vec3(1.,.80,.50),smoothstep(.72,1.,e.y));k=mix(k,mix(vec3(1.,.76,.34),vec3(1.,.95,.80),hot),clamp(lit*1.05,0.,1.));c=vec4(k*b,b);}`;
 const GRAINF=`#version 300 es
@@ -74,7 +74,7 @@ const build=()=>{
  /* the grains keep to the dust: most in the main band, some astray, a few large ones close to us and out of focus */
  let q=4321;const r=()=>(q=(q*16807)%2147483647)/2147483647,gs=()=>(r()+r()+r()+r()-2)*.866,B=new Float32Array(N*8);
  for(let i=0;i<N;i++){const k=r(),far=k>.84,big=i<(phone?16:46);let m=k<.52?.985+gs()*.054:k<.69?.868+gs()*.029:k<.84?1.105+gs()*.030:.99+gs()*.15;m=Math.min(1.33,Math.max(.68,m));const sz=big?5+r()*9:.36+Math.pow(r(),10)*2.4+r()*.30;
-  B.set([r()*Math.PI*2,big?.9+r()*.28:m,gs()*(far?.030:.0125)*(big?2.4:1),sz,big?.10+r()*.16:.17+Math.pow(r(),3.4)*.95,r(),(r()-.5)*.011+(1-m)*.012+(big?.01:0),r()],i*8)}
+  B.set([r()*Math.PI*2,big?.9+r()*.28:m,gs()*(far?.030:.0125)*(big?2.4:1),sz,big?.10+r()*.16:.20+Math.pow(r(),3.4)*.95,r(),(r()-.5)*.011+(1-m)*.012+(big?.01:0),r()],i*8)}
  vg=gl.createVertexArray();gl.bindVertexArray(vg);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);[0,1].forEach(i=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)});gl.bindVertexArray(null)};
 try{build()}catch(e){console.warn(e.message);return null}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',()=>{try{build();lost=false}catch(e){}});
