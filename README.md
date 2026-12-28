@@ -5,7 +5,7 @@ Static site, no framework, no trackers, no cookies. Built page by page, starting
 Preview: https://yavasemirhan.github.io/Nnc/
 
 - `index.html` the home page
-- `assets/site.css` design, `assets/site.js` the hero, `assets/sections.js` Services and Work, `assets/process.js` the lighthouse scene
+- `assets/site.css` design, `assets/site.js` the hero, `assets/sections.js` Services and Work, `assets/process.js` the lighthouse scene, `assets/ring.js` the ring of dust round the tower (WebGL)
 - `assets/*.mp4` the videos of the hero window: `voyage-*` the opening film (`-s` the light files for the small window, `tall` for phones, `-end` the still for visitors who asked for less motion), then `newyear*`. The order is `LIST` in `assets/site.js`. Give a changed video a new name, otherwise returning visitors keep seeing the old one
 - `assets/svc-*` the two pieces beside each service, `assets/work-*` the pieces in Work, `assets/press-*` the client logos, pressed out of the paper
 - `assets/light-*` the lighthouse scene: `light-rock` the first picture, `light-film-m.mp4` the film in 1080p, `light-sea-c.mp4` the endless sea after it. `-l` is the same file in 1440p for large and very sharp screens, `-s` in 720p for phones. The film runs on into the first moments of the sea, so the water never stops: `data-s` in `index.html` is the second in which the camera has arrived, `data-e` the second at which the endless sea starts (its first picture is the picture of the film at that second). `light-top-d` the last picture without its stars, `light-top-b` with them, for visitors who asked for less motion, `light-top-tower-d` the tower cut out of it so that the orbit can pass behind. `assets/stars.js` holds the stars of that picture, the page lets them turn slowly
