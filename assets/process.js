@@ -5,7 +5,7 @@ const [cb,cf]=$$('.deep canvas'),gb=cb.getContext('2d'),gf=cf.getContext('2d'),l
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ph=(t,a,b)=>cl((t-a)/(b-a)),soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,TAU=Math.PI*2;
 let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const small0=()=>innerWidth<=820,W0=()=>small0()?2600:5200;
 /* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: its length, TURN: when the camera sets off */
-const F=+film.dataset.s,TURN=[5.76,8.99],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
+const F=+film.dataset.s,TURN=[6.5,9.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
 let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0;
 const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,sea,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
@@ -105,7 +105,8 @@ const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();if(!sea.paused)sea.
 btn.forEach((b,i)=>{b.onclick=()=>{if(calm)return;const y=proc.getBoundingClientRect().top+scrollY;scrollTo({top:y+H*(.4+.62*i),behavior:'smooth'})};b.onfocus=()=>{if(b.matches(':focus-visible')&&!calm){t=T.end;run=true;b.onclick()}}});
 /* without the film the scene goes straight to the lamp */
 const miss=go=>{t=F;go()};
-const pick=v=>small&&v.dataset.small||v.dataset.src;
+/* phones get the light file, big or very sharp screens the large one */
+const pick=v=>{const n=navigator.connection;return small&&v.dataset.small||!(n&&n.saveData)&&iw*Math.min(2,devicePixelRatio||1)>2150&&v.dataset.large||v.dataset.src};
 const load=()=>{const im=$$('img[data-src]',deep);if(calm)im.forEach(i=>{if(i.dataset.calm)i.dataset.src=i.dataset.calm});im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{if(calm)return;const go=()=>{ready=true;if(!sea.src){sea.muted=true;sea.preload='auto';sea.src=pick(sea)}};if(film.readyState>3)go();else if(film.error)miss(go);else{film.addEventListener('error',()=>miss(go),{once:true});film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,9000)}});if(!calm){film.muted=true;film.preload='auto';film.src=pick(film)}};
 const measure=()=>{btn.forEach(b=>{b.w=b.offsetWidth});room=Math.max(...det.map(d=>d.offsetTop+d.offsetHeight))*1.1+H*.035};
 size();measure();document.fonts&&document.fonts.ready.then(measure);
