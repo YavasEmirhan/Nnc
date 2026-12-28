@@ -4,8 +4,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,deep=$('.deep')
 const [cb,cf]=$$('.deep canvas'),gb=cb.getContext('2d'),gf=cf.getContext('2d'),li=$$('.orbit>li'),btn=li.map(e=>$('button',e)),det=li.map(e=>$('ul',e));
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ph=(t,a,b)=>cl((t-a)/(b-a)),soft=t=>t*t*(3-2*t),out=t=>1-Math.pow(1-t,3),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,TAU=Math.PI*2;
 let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const small0=()=>innerWidth<=820,W0=()=>small0()?2600:5200;
-/* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: its length, TURN: when the camera sets off */
-const F=+film.dataset.s,TURN=[6.5,9.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
+/* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: when the camera has arrived, E: from here on the film shows the same water as the start of the endless sea, TURN: when the camera sets off */
+const F=+film.dataset.s,E=+film.dataset.e,TURN=[6.5,9.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
 let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0;
 const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,sea,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
@@ -72,13 +72,14 @@ const spark=(x,y,r,a)=>{gf.save();gf.globalCompositeOperation='lighter';gf.globa
 /* ---- one frame ---- */
 const show=(e,v)=>{e.style.opacity=v;e.style.visibility=v>0?'visible':'hidden'};
 const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H)});
- const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F-.2,F+.4)),blow=Math.exp(-Math.pow((t-2.36)/.62,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.84,6.32)));
- if(still<1){const at=[.5,.62,near,x+jx+sx*5*(near>1.02?1:0),(H-ih)/2+.62*ih+jy];cam(film,...at);show(film,t>0?1:0);show(rock,t<.4?1:0);cam(rock,...at)}else{show(film,0);show(rock,0)}
- if(t<=F-.3)show(sea,0);
- show(top,still);show(shaft,t>=F-.2?1:0);shaft.style.opacity=still;
- if(t>F-.3){const k=mix(1,1.012,soft(ph(t,F+.4,F+2.4))),cc=cam(top,.5,LT,k,tx+sx*3,Ty+sy*2);cam(shaft,.5,LT,k,tx+sx*3,Ty+sy*2);cam(sea,.5,LT,k,tx+sx*3,Ty+sy*2);
-  /* the living sea comes up over the still picture as soon as it really plays */
-  if(still<1)tide=0;else if(!sea.paused&&(tide>0||sea.currentTime>.05))tide=Math.min(1,tide+d/1.4);show(sea,soft(tide)*still);
+ const Ty=(H-ih)/2+LT*ih,tx=small?W*.2:W*.5,x=mix(W*.5,tx,soft(ph(t,...TURN))),still=soft(ph(t,F,F+.6)),tail=film.currentTime>F-.3&&!film.error,blow=Math.exp(-Math.pow((t-2.36)/.62,2))*3.2,jx=blow*(Math.sin(clock*39)+Math.sin(clock*57+1))*W/2880,jy=blow*(Math.sin(clock*47+2)+Math.sin(clock*33))*W/2880,near=mix(1.07,1,io(ph(t,1.84,6.32)));
+ if(t<F){const at=[.5,.62,near,x+jx+sx*5*(near>1.02?1:0),(H-ih)/2+.62*ih+jy];cam(film,...at);show(film,t>0?1:0);show(rock,t<.4?1:0);cam(rock,...at)}else show(rock,0);
+ if(t<F){show(sea,0);show(top,0);tide=rest=0}
+ show(shaft,still);
+ if(t>F-.3){const k=mix(1,1.012,soft(ph(t,F+.4,F+2.4))),par=soft(ph(t,F,F+1)),at=[.5,LT,k,tx+sx*3*par,Ty+sy*2*par],cc=cam(top,...at);cam(shaft,...at);cam(sea,...at);
+  /* the water never stops: the film runs on into the first moments of the sea, and the endless sea takes over from it at the same picture. The still picture only helps out when one of the two is missing */
+  if(t>=F){if(still<1)tide=0;else if(!sea.paused&&(tide>0||sea.currentTime>.02))tide=Math.min(1,tide+d/(tail?.35:1.4));
+   if(tail&&film.ended&&tide<=0)rest=Math.min(1,rest+d/.6);cam(film,...at);show(film,tail&&tide<1?1:0);show(top,tide>=1?1:tail?soft(rest):still);show(sea,soft(tide))}
   spin+=d*.0022*soft(ph(t,F+.3,F+2.2));if(still>0)stars(gb,cc,still,d);
   /* the lamp turns once all the way round and shows the orbit as it passes, then it rests on the first step */
   const sweep=io(ph(t,...T.ring)),grow=ph(t,T.ring[0],T.ring[0]+.3),txt=ph(t,...T.text);
@@ -93,12 +94,13 @@ const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W
   orbit.style.opacity=grow>0?1:0;bar.style.opacity=txt}else{orbit.style.opacity=0;bar.style.opacity=0}
  orbit.style.pointerEvents=t>=T.text[0]?'':'none'};
 /* ---- time and scroll ---- */
-let asked=false,rolling=false,tide=0;
+let asked=false,rolling=false,tide=0,rest=0;
 const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();if(!sea.paused)sea.pause();return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
  if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;spin=0;fall=null;nextFall=4;film.pause();film.currentTime=0}
   const fast=p>.32;if(run&&t<F){/* look for the end first: asking a finished film to play would start it again */if(film.ended||film.currentTime>F-.06)t=F;else if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime))}
   else if(run&&t<T.end)t=Math.min(T.end,t+d*(fast?3.2:1));
-  if(run&&t>=F){if(sea.paused&&!rolling&&sea.readyState>2){rolling=true;sea.play().then(()=>{rolling=false},()=>{rolling=true})}}else if(!sea.paused){sea.pause();sea.currentTime=0;tide=0}}
+  if(run&&t>=F){const c=film.currentTime,on=c>F-.3&&!film.error&&!film.ended;if(film.playbackRate!==1)film.playbackRate=1;if(on&&film.paused&&!asked&&tide<1){asked=true;film.play().then(()=>{asked=false},()=>{asked=false})}
+   if((!on||c>=E)&&sea.paused&&!rolling&&sea.readyState>2){rolling=true;sea.play().then(()=>{rolling=false},()=>{rolling=true})}}else if(!sea.paused){sea.pause();sea.currentTime=0;tide=0}}
  const f=cl((p-.4)/.62,0,btn.length-1),i=Math.floor(f);want=Math.min(btn.length-1,i+soft(cl((f-i-.22)/.56)));if(t<T.text[0])want=0;
  for(let k=0;k<4;k++){vel+=(64*(want-pos)-16*vel)*d/4;pos+=vel*d/4}if(Math.abs(want-pos)<.0004&&Math.abs(vel)<.0004){pos=want;vel=0}pos=Math.max(0,pos);
  sx+=(mx-sx)*Math.min(1,d*3);sy+=(my-sy)*Math.min(1,d*3);draw(d);raf=requestAnimationFrame(frame)};
