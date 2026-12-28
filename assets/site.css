@@ -8,9 +8,10 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
    The film is 74.6% of it, so its left edge falls in the space between "creative" and "agency". */
 .hero{--lw:min(76vw,113vh);--lh:calc(var(--lw)*.20125);--top:clamp(76px,10.5vh,124px);--fw:calc(var(--lw)*.746);--fh:calc(var(--fw)*.5625);--ft:calc(var(--top) + var(--lh)*.70);
  position:relative;height:100vh;height:100svh;min-height:calc(var(--ft) + var(--fh) + 156px);overflow:hidden;background:var(--sail)}
-/* the harbor of Chicago, engraved like an old sea chart */
-.hero::before{content:"";position:absolute;inset:0;background:url(harbor.webp) 0 50%/cover;pointer-events:none}
-@media(min-aspect-ratio:3/4) and (max-aspect-ratio:3/2){.hero::before{background-image:url(harbor-2.webp)}}
+/* one old sea chart runs under Hero, Services and Work: sheet-a for wide windows, sheet-b for squarer ones. Each piece is as high as the window, so shore, soundings and course meet at every seam */
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(222,205,176,.26),transparent 13%,transparent 87%,rgba(222,205,176,.26)),url(sheet-a1.webp) 50% 100%/auto 100vh no-repeat;background-size:auto,auto 100svh}
+@media(max-aspect-ratio:27/20){.hero::before{background-image:linear-gradient(90deg,rgba(222,205,176,.26),transparent 13%,transparent 87%,rgba(222,205,176,.26)),url(sheet-b1.webp)}}
+@media(max-aspect-ratio:4/5){.hero::before{background-position:0 0,-20vh 100%;background-position:0 0,-20svh 100%}}
 .mark{display:block;width:var(--lw);height:var(--lh)}
 .dark{position:absolute;left:calc(50% - var(--lw)/2);top:var(--top);color:var(--navy);--beam:var(--gold)}
 .film{position:absolute;left:0;top:0;width:var(--fw);height:var(--fh);overflow:hidden;background:var(--ink);z-index:2;transform:translate(calc(50vw - 50%),var(--ft))}
@@ -42,8 +43,9 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 /* ---------- services and work: navy, one page of the night. ?light in the address shows them on white, for comparison ---------- */
 .svc,.work{--bg:var(--navy);--fg:var(--sail);--pick:var(--gold);--line:rgba(247,245,239,.16);--drop:rgba(3,12,22,.5);--drop2:rgba(3,12,22,.34);--mute:rgba(247,245,239,.62);position:relative;background:var(--bg);color:var(--fg);isolation:isolate}
 .light .svc,.light .work{--bg:var(--sail);--fg:var(--ink);--line:rgba(7,23,38,.13);--drop:rgba(7,23,38,.16);--drop2:rgba(7,23,38,.09);--mute:rgba(7,23,38,.6)}
-/* one long sheet: a chart of Lake Michigan runs from north to south through both sections and ends in Chicago */
-.svc-pin,.work-pin{background:url(lake-1.webp) 50% 100%/max(100%,1500px,125vh) auto no-repeat}.work-pin{background-image:url(lake-2.webp);background-position:50% 0}
+.svc-pin,.work-pin{background:url(sheet-a2.webp) 50% 0/auto 100vh no-repeat;background-size:auto 100svh}.work-pin{background-image:url(sheet-a3.webp)}
+@media(max-aspect-ratio:27/20){.svc-pin{background-image:url(sheet-b2.webp)}.work-pin{background-image:url(sheet-b3.webp)}}
+@media(max-aspect-ratio:4/5){.svc-pin,.work-pin{background-position:-20vh 0;background-position:-20svh 0}}
 .light .svc-pin,.light .work-pin{background-image:none}
 /* paper grain, so the flat color does not look like plastic */
 .svc::before,.work::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.05;background:url(grain.png)}
