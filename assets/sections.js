@@ -15,19 +15,23 @@ const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e.at(-1).isInterse
 
 /* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
 const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
-const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,pics:[...$('.skin',el).children].map(q=>q.tagName==='VIDEO'?screen(q):q),x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
+const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,shape:[...$('.skin',el).children].map(q=>q.getAttribute('width')/q.getAttribute('height')),pics:[...$('.skin',el).children].map(q=>q.tagName==='VIDEO'?screen(q):q),sw:spring(i?6:6.6),sh:spring(i?6:6.6),x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
 let now=-1,near=false,top=1,spots=[],mx=0,my=0;
-const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];c.x.t=s[0];c.y.t=s[1];if(jump||calm){c.x.put(s[0]);c.y.put(s[1])}});if(calm)draw(0,0,0)};
-const lay=()=>{const phone=step.matches,w=duo[0].el.offsetWidth,h=duo[0].el.offsetHeight,W=stage.clientWidth;duo.forEach(c=>{c.w=w;c.h=h});list.style.paddingTop=phone?h*1.24+'px':'';
- const b=stage.getBoundingClientRect(),R=words.map(q=>{const r=q.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width/2,h:r.height}});
- spots=R.map(r=>phone?[[W/2-w*.53,h*.54],[W/2+w*.53,h*.6]]:[-1,1].map(s=>{/* clear of the word itself and of longer neighbours the print would touch */
-  const reach=Math.max(...R.filter(q=>Math.abs(q.y-r.y)<h/2+q.h*.42).map(q=>q.w)),x=r.x+s*(reach+w/2+W*.012);return[cl(x,w*.38,W-w*.38),r.y-r.h*.02]}));place(true)};
+const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];['x','y','sw','sh'].forEach((k,i)=>{c[k].t=s[i];if(jump||calm)c[k].put(s[i])})});if(calm)draw(0,0,0)};
+/* each piece is shown whole, in the shape it was made in: a reel stands upright, a website lies flat. All get about the same area */
+const lay=()=>{const phone=step.matches,W=stage.clientWidth,fs=parseFloat(getComputedStyle(words[0]).fontSize),top0=phone?Math.min(innerHeight*.33,W*.74):0;list.style.paddingTop=phone?top0*1.1+'px':'';
+ const b=stage.getBoundingClientRect(),H=stage.clientHeight,R=words.map(q=>{const r=q.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width/2,h:r.height}});
+ spots=R.map((r,i)=>{const [a,z]=duo.map(c=>c.shape[i]);if(phone){/* side by side above the words */
+   let A=[a,z].map(q=>[Math.sqrt(q),1/Math.sqrt(q)]);const k=Math.min(W*.9/(A[0][0]+A[1][0]),top0*.96/Math.max(A[0][1],A[1][1]));A=A.map(q=>q.map(v=>v*k));const gap=W*.035,l=(W-A[0][0]-A[1][0]-gap)/2;
+   return[[l+A[0][0]/2,top0*.49,...A[0]],[W-l-A[1][0]/2,top0*.53,...A[1]]]}
+  return[-1,1].map((s,j)=>{const q=[a,z][j];let w=fs*2.3*Math.sqrt(q),h=w/q,x,y;for(let n=0;n<3;n++){/* clear of the word itself and of longer neighbours the print would touch; if the side is narrow it gets smaller, never cut */
+   y=cl(r.y+s*h*.05,h*.5,Math.max(h*.5,H-h*.5));const reach=Math.max(...R.filter(o=>Math.abs(o.y-y)<h/2+o.h*.36).map(o=>o.w)),room=Math.min(r.x,W-r.x)-reach-W*.014-h*.055,k=Math.min(1,Math.max(.45,(room+W*.012)/w));w*=k;h*=k;x=r.x+s*(reach+W*.014+h*.055+w/2)}return[x,y,w,h]})});place(true)};
 const show=i=>{duo.forEach(c=>{const v=c.pics[i];v.style.zIndex=++top;if(!calm)v.animate([{opacity:0,transform:'scale(1.07)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.23,1,.32,1)'});c.pics.forEach((q,k)=>roll(q,near&&k===i))})};
 const pick=i=>{if(i===now)return;const first=now<0;now=i;words.forEach((w,k)=>w.classList.toggle('on',k===i));notes.forEach((n,k)=>n.classList.toggle('on',k===i));show(i);place(first);if(step.matches&&!first)duo.forEach(c=>{c.y.v-=150;c.x.v+=c.side*60})};
-const draw=(d,n,t)=>{duo.forEach((c,i)=>{for(let k=0;k<n;k++){c.x.step(d);c.y.step(d);c.rx.step(d);c.ry.step(d)}
+const draw=(d,n,t)=>{duo.forEach((c,i)=>{for(let k=0;k<n;k++){c.x.step(d);c.y.step(d);c.rx.step(d);c.ry.step(d);c.sw.step(d);c.sh.step(d)}
  /* leans with its own speed, drifts a little when at rest, turns towards the cursor */
- c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.w,h=c.h,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*h*.055*f,sway=Math.sin(t*.62+i*1.7)*1.3*f;
- c.el.style.transform=`translate3d(${(c.x.x-w/2).toFixed(2)}px,${(c.y.x-h/2+bob).toFixed(2)}px,0) perspective(900px) rotateX(${c.rx.x.toFixed(2)}deg) rotateY(${c.ry.x.toFixed(2)}deg) rotate(${(c.side*6+sway+cl(c.x.v*.006,-5,5)).toFixed(2)}deg)`})};
+ c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.sw.x,h=c.sh.x,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*Math.min(w,h)*.045*f;if(Math.abs(w-c.pw)+Math.abs(h-c.ph)>.05||!c.pw){c.pw=w;c.ph=h;c.el.style.width=w.toFixed(1)+'px';c.el.style.height=h.toFixed(1)+'px'}const sway=Math.sin(t*.62+i*1.7)*1.3*f;
+ c.el.style.transform=`translate3d(${(c.x.x-w/2).toFixed(2)}px,${(c.y.x-h/2+bob).toFixed(2)}px,0) perspective(900px) rotateX(${c.rx.x.toFixed(2)}deg) rotateY(${c.ry.x.toFixed(2)}deg) rotate(${(c.side*(i?4.5:5.5)+sway+cl(c.x.v*.006,-5,5)).toFixed(2)}deg)`})};
 const goTo=i=>{const y=svc.getBoundingClientRect().top+scrollY,room=svc.offsetHeight-innerHeight;scrollTo({top:y+room*(i+.5)/words.length,behavior:'smooth'})};
 words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!step.matches)pick(i)});w.addEventListener('focus',()=>{if(!step.matches||w.matches(':focus-visible'))pick(i)});w.onclick=()=>step.matches&&!calm?goTo(i):pick(i)});
 live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.forEach(c=>c.pics.forEach((q,k)=>roll(q,on&&k===now)))});
@@ -47,10 +51,7 @@ const draw2=(d,n,t)=>{aim();push.t=-mx*W*.035;for(let k=0;k<n;k++){go.step(d);pu
 jobs.forEach((j,i)=>{j.px=j.py=0;const el=j.el;el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hot=i});el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();j.px=cl((e.clientX-r.left)/r.width)*2-1;j.py=cl((e.clientY-r.top)/r.height)*2-1});el.addEventListener('pointerleave',()=>{if(hot===i)hot=-1})});
 if(!calm)live(hold,draw2,on=>{if(on)jobs.forEach(j=>{const v=j.v&&(j.v.clip||j.v);if(v&&!v.src){v.preload='auto';v.src=v.dataset.src}});else jobs.forEach(j=>{roll(j.v,false);j.on=null;j.el.style.visibility='hidden'})});
 
-/* the lamp: warm light glides after the cursor and brings the relief out */
-const lamps=$$('.lamp').map(el=>({el,box:el.parentElement,x:spring(5.5),y:spring(5.5),on:false}));let cx=-1,cy=0;
-if(!calm)lamps.forEach(l=>live(l.box,(d,n)=>{const r=l.box.getBoundingClientRect(),inn=cx>=0&&cy>r.top&&cy<r.bottom;if(inn){l.x.t=cx-r.left;l.y.t=cy-r.top;if(!l.on){l.x.put(l.x.t);l.y.put(l.y.t)}}if(inn!==l.on){l.on=inn;l.el.classList.toggle('on',inn)}for(let k=0;k<n;k++){l.x.step(d);l.y.step(d)}l.el.style.transform=`translate3d(${l.x.x.toFixed(1)}px,${l.y.x.toFixed(1)}px,0)`}));
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;cx=e.clientX;cy=e.clientY;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});document.documentElement.addEventListener('pointerleave',()=>{cx=-1});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 const scrolled=()=>{if(step.matches&&!calm){const s=svc.getBoundingClientRect();pick(Math.floor(cl(-s.top/Math.max(1,s.height-innerHeight),0,.999)*words.length))}};
 addEventListener('scroll',scrolled,{passive:true});
 let seenW=0;const all=()=>{lay();if(!calm)lay2();seenW=innerWidth};pick(0);all();scrolled();addEventListener('resize',()=>{/* on phones the address bar comes and goes while scrolling */if(!step.matches||innerWidth!==seenW)all()});document.fonts&&document.fonts.ready.then(all);
