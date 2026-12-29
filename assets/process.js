@@ -95,9 +95,10 @@ const draw=d=>{[gb,gf].forEach(g=>{g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W
  orbit.style.pointerEvents=t>=T.text[0]?'':'none'};
 /* ---- time and scroll ---- */
 let asked=false,rolling=false,tide=0,rest=0;
+let heard=-1,hush=0;
 const frame=n=>{raf=0;if(!seen){if(!film.paused)film.pause();if(!sea.paused)sea.pause();return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=d;const b=proc.getBoundingClientRect(),p=-b.top/H;deep.style.setProperty('--join',cl(b.top/(H*.5)).toFixed(3));
  if(ready){if(b.top<H*.22&&!run){run=true;if(p>1.2)t=T.end}/* leaving upwards winds the film back, so it plays again next time */if(b.top>H*.98&&run){run=false;t=0;pos=vel=0;spin=0;fall=null;nextFall=4;film.pause();film.currentTime=0}
-  const fast=p>.32;if(run&&t<F){/* look for the end first: asking a finished film to play would start it again */if(film.ended||film.currentTime>F-.06)t=F;else if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime))}
+  const fast=p>.32;if(run&&t<F){/* look for the end first: asking a finished film to play would start it again */if(film.ended||film.currentTime>F-.06)t=F;else if(film.paused&&!asked){asked=true;film.play().then(()=>{asked=false},()=>{asked=false;t=F})}film.playbackRate=fast?2.6:1;t=Math.max(t,Math.min(F,film.currentTime));/* the film has run dry on the way: on to the lamp */if(film.currentTime===heard){hush+=d;if(hush>2.2)t=F}else{heard=film.currentTime;hush=0}}
   else if(run&&t<T.end)t=Math.min(T.end,t+d*(fast?3.2:1));
   if(run&&t>=F){const c=film.currentTime,on=c>F-.3&&!film.error&&!film.ended;if(film.playbackRate!==1)film.playbackRate=1;if(on&&film.paused&&!asked&&tide<1){asked=true;film.play().then(()=>{asked=false},()=>{asked=false})}
    if((!on||c>=E)&&sea.paused&&!rolling&&sea.readyState>2){rolling=true;sea.play().then(()=>{rolling=false},()=>{rolling=true})}}else if(!sea.paused){sea.pause();sea.currentTime=0;tide=0}}
@@ -108,13 +109,21 @@ btn.forEach((b,i)=>{b.onclick=()=>{if(calm)return;const y=proc.getBoundingClient
 /* without the film the scene goes straight to the lamp */
 const miss=go=>{t=F;go()};
 /* phones get the light file, big or very sharp screens the large one */
-const pick=v=>{const n=navigator.connection;return small&&v.dataset.small||!(n&&n.saveData)&&iw*Math.min(2,devicePixelRatio||1)>2150&&v.dataset.large||v.dataset.src};
-const load=()=>{const im=$$('img[data-src]',deep);if(calm)im.forEach(i=>{if(i.dataset.calm)i.dataset.src=i.dataset.calm});im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{if(calm)return;const go=()=>{ready=true;if(!sea.src){sea.muted=true;sea.preload='auto';sea.src=pick(sea)}};if(film.readyState>3)go();else if(film.error)miss(go);else{film.addEventListener('error',()=>miss(go),{once:true});film.addEventListener('canplaythrough',go,{once:true});setTimeout(go,9000)}});if(!calm){film.muted=true;film.preload='auto';film.src=pick(film)}};
+/* how fast the line is right now, in bytes a second: taken from the videos that have already arrived, otherwise the browser's own guess */
+const line=()=>{const e=performance.getEntriesByType('resource').filter(r=>/\.mp4/.test(r.name)&&r.transferSize>25e4&&r.responseStart>0);return e.length?Math.max(...e.map(r=>r.transferSize/(r.responseEnd-r.responseStart)*1000)):((navigator.connection||{}).downlink||9)*1.25e5};
+const pick=v=>{const n=navigator.connection,r=line();return (small||r<5e5||n&&n.saveData)&&v.dataset.small||iw*Math.min(2,devicePixelRatio||1)>2150&&r>9e5&&v.dataset.large||v.dataset.src};
+const load=()=>{const im=$$('img[data-src]',deep);if(calm)im.forEach(i=>{if(i.dataset.calm)i.dataset.src=i.dataset.calm});im.forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});if(calm)return;
+ const pics=Promise.all($$('img',deep).map(i=>i.decode?i.decode().catch(()=>{}):0)),go=()=>{ready=true;if(!sea.src){sea.muted=true;sea.preload='auto';sea.src=pick(sea)}},start=()=>pics.then(()=>{if(!ready)go()}),lose=()=>pics.then(()=>{if(!ready)miss(go)}),src=pick(film);let lean=src===film.dataset.small,w=0;
+ film.muted=true;film.preload='auto';film.addEventListener('canplaythrough',start);film.addEventListener('error',()=>{if(film.src)lose()});
+ /* on a slow line the pictures come first, then the film */
+ (lean&&!small?pics:Promise.resolve()).then(()=>{if(!film.src)film.src=src;if(film.readyState>3)start()});
+ /* nobody waits for long: after four seconds the light file takes over, after nine the scene goes on without the film */
+ const watch=setInterval(()=>{if(ready)return clearInterval(watch);if(proc.getBoundingClientRect().top>H*.4)return;w+=.5;if(w===4&&!lean){lean=true;film.src=film.dataset.small;film.load()}else if(w>=9)lose()},500)};
 const measure=()=>{btn.forEach(b=>{b.w=b.offsetWidth;b.h=b.offsetHeight});room=Math.max(...det.map(d=>d.offsetTop+d.offsetHeight))*1.1+H*.035};
 size();measure();document.fonts&&document.fonts.ready.then(measure);
 if(calm){load();const c=cam(top,.5,LT,1,small?W*.2:W/2,(H-ih)/2+LT*ih);shaft.style.visibility='hidden';return}
 let lw=innerWidth;addEventListener('resize',()=>{if(small&&innerWidth===lw)return;lw=innerWidth;size();measure()});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-new IntersectionObserver((e,o)=>{if(e.at(-1).isIntersecting){o.disconnect();load()}},{rootMargin:'160% 0px'}).observe(proc);
+let asleep=true;proc.early=()=>{if(asleep){asleep=false;load()}};new IntersectionObserver((e,o)=>{if(e.at(-1).isIntersecting){o.disconnect();proc.early()}},{rootMargin:'160% 0px'}).observe(proc);
 new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'4% 0px'}).observe(proc);
 })();

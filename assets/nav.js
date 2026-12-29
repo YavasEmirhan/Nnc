@@ -16,7 +16,7 @@ const see=()=>{raf=0;const H=innerHeight;
  if(page<0||own[4]){let k=page;own.forEach((e,i)=>{if(e&&topOf(e)<H*.45)k=i});if(k!==on){on=k;reach()}}};
 const ask=()=>{if(!raf)raf=requestAnimationFrame(see)};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);measure();document.fonts&&document.fonts.ready.then(measure);addEventListener('load',measure);
-links.forEach((a,i)=>{a.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;hot=i;reach()});a.addEventListener('focus',()=>{if(a.matches(':focus-visible')){hot=i;reach()}});a.addEventListener('blur',()=>{hot=-1;reach()})});$('nav',nav).addEventListener('pointerleave',()=>{hot=-1;reach()});
+links.forEach((a,i)=>{a.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;hot=i;reach();/* who points at a word will soon be there */if(own[i]&&own[i].early)own[i].early()});a.addEventListener('focus',()=>{if(a.matches(':focus-visible')){hot=i;reach()}});a.addEventListener('blur',()=>{hot=-1;reach()})});$('nav',nav).addEventListener('pointerleave',()=>{hot=-1;reach()});
 /* jumps do not run through everything in between: the page dims for a moment and is there */
 const main=$('main');const go=(e,h)=>{const t=$(h);if(!t)return;e.preventDefault();const jump=()=>{scrollTo({top:h==='#hero'?0:topOf(t)+scrollY,behavior:'instant'});history.replaceState(null,'',h==='#hero'?location.pathname+location.search:h);if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:true})};if(calm)return jump();
  main.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'forwards'}).onfinish=a=>{jump();requestAnimationFrame(()=>requestAnimationFrame(()=>{a.target.cancel();main.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}))}};
