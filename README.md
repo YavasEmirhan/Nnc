@@ -4,9 +4,7 @@ Static site, no framework, no trackers, no cookies. Built page by page, starting
 
 Preview: https://yavasemirhan.github.io/Nnc/
 
-- `index.html` the home page, `about.html` the About page
-- `assets/nav.js` the menu: the lighthouse of the logo, its beam reaches to the part of the page you are in. It also holds the contact form, which hands the note over to the visitor's own email app; nothing is stored or sent by the site
-- `assets/about.js` and `assets/about.css` the climb in the lighthouse: `about-door`, `about-stairs`, `about-floor-1` to `-6`, then `lamp-room`, which is also the closing scene of the home page
+- `index.html` the home page
 - `assets/site.css` design, `assets/site.js` the hero, `assets/sections.js` Services and Work, `assets/process.js` the lighthouse scene, `assets/ring.js` the ring of dust round the tower (WebGL)
 - `assets/*.mp4` the videos of the hero window: `voyage-*` the opening film (`-s` the light files for the small window, `tall` for phones, `-end` the still for visitors who asked for less motion), then `newyear*`. The order is `LIST` in `assets/site.js`. Give a changed video a new name, otherwise returning visitors keep seeing the old one
 - `assets/svc-*` the two pieces beside each service, `assets/work-*` the pieces in Work, `assets/press-*` the client logos, pressed out of the paper
