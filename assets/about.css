@@ -10,13 +10,13 @@
 .name h3{font-size:var(--ns);font-weight:750;line-height:.9;letter-spacing:-.04em}
 .name p{font-size:clamp(16px,calc(var(--ns)*.255),30px);font-weight:650;line-height:1.25;margin-top:.7em;letter-spacing:-.01em}
 .stage>.bar{position:absolute;z-index:6;left:var(--pad);right:var(--pad);top:clamp(24px,3.6svh,40px)}
-/* paint on brick: the wall shows through the letters */
-.name{mix-blend-mode:multiply;opacity:.94}
+/* paint on brick: the wall shows through the letters a little */
+.name{color:rgba(8,26,50,.92)}
 
 .js .stage{position:sticky;top:0;height:var(--H);overflow:hidden;isolation:isolate}
 .js .stage>.door,.js .climb,.js .stairs,.js .room{position:absolute;inset:0;overflow:hidden}
 .js .climb{visibility:hidden}.js .rooms{list-style:none}
-.js .stairs,.js .room{will-change:transform;visibility:hidden;isolation:isolate}
+.js .stairs,.js .room{will-change:transform;visibility:hidden}
 .js .wall{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}
 .js .door .wall canvas{position:absolute;left:0;top:0;width:50%;height:53%;pointer-events:none}
 .js .hello{position:absolute;left:var(--pad);bottom:clamp(40px,13svh,150px);width:min(8.6em,46vw);width:min(46vw,900px)}
@@ -31,7 +31,8 @@
 .js .head h2{max-width:5.6em}.js .head{max-width:min(720px,88vw)}.head p{max-width:none}
 /* between two floors: the dark thickness of the ceiling */
 .room::before,.lamproom::before{content:"";position:absolute;z-index:3;left:0;right:0;bottom:-17%;height:34%;background:linear-gradient(transparent,var(--ink) 42%,var(--ink) 58%,transparent);pointer-events:none}
-.js .room{overflow:visible}
+/* wide pictures are cut at the sides of the window, so that the graphics card holds no more than it shows */
+.js .room{overflow-x:clip;overflow-y:visible}.js .room .wall{will-change:auto}
 /* quiet ground for the menu and the sentence at the top */
 .js .stage::after{content:"";position:absolute;z-index:5;left:0;right:0;top:0;height:clamp(120px,19svh,190px);pointer-events:none;background:linear-gradient(rgba(7,23,38,.94),rgba(7,23,38,.72) 45%,transparent)}
 /* wide windows: the contact scene is the top floor of the tower */
@@ -49,5 +50,5 @@
 .still .stage>.door,.still .climb,.still .stairs,.still .room{position:relative;inset:auto;visibility:visible;min-height:100svh}.still .climb{min-height:0}
 .still .room{overflow:hidden}.still .stairs>img{transform:translate(-50%,-44%)}.still .room{min-height:74svh}.still .room .wall{top:-13svh}
 /* without scripts: words only, on the night */
-html:not(.js) .tower{overflow:hidden}html:not(.js) .tower img[data-src]{display:none}html:not(.js) .stage{padding-bottom:60px}html:not(.js) .hello,html:not(.js) .head,html:not(.js) .rooms{padding:40px var(--pad) 0}html:not(.js) .rooms{list-style:none;display:grid;gap:30px}html:not(.js) .room .wall{width:auto;height:auto}html:not(.js) .room .name{position:static;transform:none;width:auto;color:var(--sail);mix-blend-mode:normal;--ns:40px}html:not(.js) .climb,html:not(.js) .stairs{position:static}html:not(.js) .stairs::after,html:not(.js) .room::before{display:none}
+html:not(.js) .tower{overflow:hidden}html:not(.js) .tower img[data-src]{display:none}html:not(.js) .stage{padding-bottom:60px}html:not(.js) .hello,html:not(.js) .head,html:not(.js) .rooms{padding:40px var(--pad) 0}html:not(.js) .rooms{list-style:none;display:grid;gap:30px}html:not(.js) .room .wall{width:auto;height:auto}html:not(.js) .room .name{position:static;transform:none;width:auto;color:var(--sail);--ns:40px}html:not(.js) .climb,html:not(.js) .stairs{position:static}html:not(.js) .stairs::after,html:not(.js) .room::before{display:none}
 .still .door::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(7,23,38,.92),transparent)}
