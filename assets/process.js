@@ -31,7 +31,7 @@ const RR=1.16,disc=(()=>{const N=small0()?760:1180,c=document.createElement('can
  const A=2048,Q=40,ns=new Float32Array(A*Q);for(let j=0;j<Q;j++){let v=0;for(let i=0;i<A*2;i++){v=v*.8+(rnd()-.5)*.62;ns[j*A+i%A]=v}}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x/N*2-1)*RR,Y=(y/N*2-1)*RR,r=Math.hypot(X,Y);if(r<.77||r>1.135)continue;const i=Math.floor((r-.76)/.38*L),a=Math.floor((Math.atan2(Y,X)/TAU+.5)*A)%A,f=ns[(Math.floor(r*N*.5)%Q)*A+a],al=den[i]*(.78+f*.75)+(rnd()-.5)*.1*den[i],k=(y*N+x)*4,w=den[i];im.data[k]=196+w*30;im.data[k+1]=208+w*22;im.data[k+2]=220+w*10;im.data[k+3]=cl(al)*255}
  g.putImageData(im,0,0);return c})();
-const pad=document.createElement('canvas'),gp=pad.getContext('2d'),GAL=!calm&&window.Galaxy&&/[?&]ring\b/.test(location.search)?Galaxy(small0()):null;
+const pad=document.createElement('canvas'),gp=pad.getContext('2d'),GAL=!calm&&window.Galaxy?Galaxy(small0()):null;
 const orbitAt=(c)=>{const [lx,ly]=c.at(.4998,LENS),s=clock,rx=small?W*.69:Math.min(W*.385,ih*.72),ry0=Math.min(rx*(small?.3:.27),ih*.17),ry=ry0*(1+.075*Math.sin(s*.43+1)),tilt=(small?6:8.5)+2.2*Math.sin(s*.62)+sx*1.4,k=tilt*Math.PI/180,C=Math.cos(k),Z=Math.sin(k),rest=ry0*Math.sin(SLOT)+rx*Math.cos(SLOT)*Math.sin((small?6:8.5)*Math.PI/180),/* leave room for the three lines under the lit step */cy=Math.min(ly+ih*.264,H-room-rest)+Math.sin(s*.8)*ih*.005+sy*4;
  return{lx,ly,rx,ry,cy,C,Z,p:(a,m=1)=>{const x=Math.cos(a)*rx*m,y=Math.sin(a)*ry*m;return[lx+x*C-y*Z,cy+x*Z+y*C,Math.sin(a)]}}};
 const ang=i=>{let d=i-pos;d=((d+3)%6+6)%6-3;return[SLOT-d*Math.PI/3,d]};
