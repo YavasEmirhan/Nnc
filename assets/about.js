@@ -1,7 +1,8 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],tower=$('.tower'),stage=$('.stage'),door=$('.door'),dw=$('.wall',door),hello=$('.hello'),warm=$('.warm'),climb=$('.climb'),stairs=$('.stairs'),spin=$('img',stairs),head=$('.head'),rooms=$$('.room'),walls=rooms.map(r=>$('.wall',r)),end=$('.end'),say=$('.stage>.bar p');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,soft=t=>t*t*(3-2*t);
-const wake=()=>$$('img[data-src]',tower).forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});
+/* first the door, then the way up in the order it is walked */
+const wake=async()=>{const first=$('img',door);if(!first.complete)await new Promise(r=>{first.onload=first.onerror=r;setTimeout(r,5000)});for(const i of $$('img[data-src]',tower)){i.src=i.dataset.src;i.removeAttribute('data-src');await i.decode().catch(()=>{})}const l=$('.lens img');if(l)l.loading='eager'};
 let W=0,H=0,iw=0,ih=0,inside=false,len=0,pos=0,vel=0,raf=0,last=0,clock=0,seen=true,mx=0,my=0,sx=0,sy=0;
 /* one scroll, in window heights: ENTER = through the door, then STEP for every floor */
 const ENTER=.78,STEP=.36,TAIL=.12,DX=.735,DY=.44;/* the middle of the open door in its picture */
@@ -29,7 +30,7 @@ const draw=()=>{const p=pos,e=cl((p-.06)/(ENTER-.16)),k=soft(e),z=Math.pow(5.2,k
  show(climb,e>.6);door.style.opacity='';climb.style.opacity=soft(cl((e-.6)/.2)).toFixed(3);
  /* each floor holds still for a moment before the next one comes down */
  const i=Math.floor(up),q=up-i,at=Math.min(steps(),i+soft(cl((q-.26)/.74)));
- const place=(el,n)=>{const d=at-n,on=Math.abs(d)<1.18;show(el,on&&e>.55);if(on)el.style.transform=`translate3d(0,${(d*H).toFixed(2)}px,0)`;return on};
+ const place=(el,n)=>{const d=at-n,on=Math.abs(d)<2.06;/* the next floor is made ready before it is needed */show(el,on&&e>.55);if(on)el.style.transform=`translate3d(0,${(d*H).toFixed(2)}px,0)`;return on};
  if(place(stairs,0)){const a=-7+(p-.5)*17,s=1.02+cl((p-.5)/1.2)*.16;spin.style.transform=`translate(-50%,-50%) translate3d(${(-sx*6).toFixed(1)}px,${(ih*.12).toFixed(1)}px,0) rotate(${a.toFixed(3)}deg) scale(${s.toFixed(4)})`}
  rooms.forEach((r,n)=>place(r,n+1));if(inside&&place(end,rooms.length+1))end.style.setProperty('--slab',cl(Math.abs(at-rooms.length-1)*7).toFixed(3));
  tell(at<.5?'Rooted in Chicago':inside&&at>rooms.length+.5?'Let’s talk about your project':'Our Creative Collective')};

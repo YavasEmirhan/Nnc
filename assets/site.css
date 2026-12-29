@@ -175,7 +175,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .lens i{position:absolute;inset:0;background:radial-gradient(ellipse 34% 46% at 78% 46%,rgba(255,208,110,.55),transparent 70%);mix-blend-mode:screen;opacity:.15}
 .lit-up .lens i{animation:swell 7s ease-in-out infinite}
 @keyframes swell{0%,58%,100%{opacity:.12}76%{opacity:.85}}
-.ask{max-width:clamp(560px,46vw,860px);font-size:clamp(18px,1.12vw,24px)}
+.ask{max-width:clamp(470px,46vw,860px);font-size:clamp(18px,1.12vw,24px)}
 .ask h3{font-size:clamp(40px,min(5vw,8.4svh),92px);font-weight:650;line-height:.98;letter-spacing:-.045em;text-wrap:balance}
 .ask form{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.6svh,30px) 28px;margin-top:clamp(26px,4.4svh,52px)}
 .ask label{display:block}.ask .full,.send{grid-column:1/-1}
