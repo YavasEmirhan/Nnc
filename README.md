@@ -40,18 +40,17 @@ Ten songs from the Free Music Archive, all under [CC BY 4.0](https://creativecom
 - "Meadow Call" by Jan-Michael Hökenschnieder, Fachhochschule Dortmund, [Free Music Archive](https://freemusicarchive.org/music/jan-michael-hokenschnieder/single/meadow-call/)
 - "LoFi Funky and Chunky" by legacyAlli, [Free Music Archive](https://freemusicarchive.org/music/legacyalli/instrumental-by-legacyalli-2024/rf-lofi-funky-and-chunky/)
 
+## The menu
+
+Six plain words at the right end of the titles (`.nav` in `index.html`, `assets/nav.js`): the one you are in stands out a little, the one you point at glows a little. On phones the word "Menu" opens them over the whole window.
+
 ## The form
 
-"Start a project" opens a sheet over the page (`#talk` in `index.html`, `assets/talk.js`). A visitor asks for a video call or writes a message.
+"Start a project" opens a sheet over the page (`#talk` in `index.html`, `assets/talk.js`): one box for the message, one line for the address.
 
 - The messages go through [Web3Forms](https://web3forms.com). Create an access key there with hello@navynightcreative.com and put it into `data-key` of the form. Such a key is meant to stand in the page.
 - Without a key, "Send" opens the visitor's own mail program with everything filled in.
-- The days offered are the next five working days in Chicago. January 1, July 4 and December 25 are left out.
 
 ## The share card
 
 `assets/share.jpg` (1200x630) is what WhatsApp, Instagram and others show for a link to the page. The `og:` tags in `index.html` need whole addresses, so `og:url`, `og:image` and `twitter:image` have to change when the page moves to its own domain.
-
-## Menus to choose from
-
-`?menu=1` to `?menu=4` in the address shows four designs (`assets/menus.js`, `assets/menus.css`). Visitors without that part in the address do not load them.
