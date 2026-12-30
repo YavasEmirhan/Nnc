@@ -4,7 +4,7 @@ Static site, no framework, no trackers, no cookies. Built page by page, starting
 
 Preview: https://yavasemirhan.github.io/Nnc/
 
-- `index.html` the home page
+- `index.html` the home page, `social-media.html`, `creative.html`, `production.html`, `branding.html`, `digital.html` the service pages, written by `pages.py`
 - `assets/site.css` design, `assets/site.js` the hero, `assets/sections.js` Services and Work, `assets/process.js` the lighthouse scene, `assets/ring.js` the ring of dust round the tower (WebGL)
 - `assets/*.mp4` the videos of the hero window: `voyage-*` the opening film (`-s` the light files for the small window, `tall` for phones, `-end` the still for visitors who asked for less motion), then `newyear*`. The order is `LIST` in `assets/site.js`. Give a changed video a new name, otherwise returning visitors keep seeing the old one
 - `assets/svc-*` the two pieces beside each service, `assets/work-*` the pieces in Work, `assets/press-*` the client logos, pressed out of the paper
@@ -39,6 +39,15 @@ Ten songs from the Free Music Archive, all under [CC BY 4.0](https://creativecom
 - "Hard Love" by JMHBM (Beat Mekanik), [Free Music Archive](https://freemusicarchive.org/music/beat-mekanik/single/hard-love/)
 - "Meadow Call" by Jan-Michael Hökenschnieder, Fachhochschule Dortmund, [Free Music Archive](https://freemusicarchive.org/music/jan-michael-hokenschnieder/single/meadow-call/)
 - "LoFi Funky and Chunky" by legacyAlli, [Free Music Archive](https://freemusicarchive.org/music/legacyalli/instrumental-by-legacyalli-2024/rf-lofi-funky-and-chunky/)
+
+## The service pages
+
+Every word in Services leads to a page of its own: a few words, a film of about 11 seconds, what the service covers, the footer.
+
+- `python3 pages.py` writes all five. The texts are in that file, the menu, footer, form and music drawer are taken from `index.html`. Run it after every change to one of these, and after a new version number in `index.html`.
+- `assets/film-<service>*.mp4` the films, loops without sound that start and end on one plain color. `-s` 720p, `-tall` 4:5 for phones, the pictures of the same name are for visitors who asked for less motion. `assets/share-<service>.jpg` is the picture for a shared link.
+- The places in the films are staged. What is on the screens, signs, cards and posters is our own work, laid in as it is.
+- Music goes on from page to page.
 
 ## The menu
 

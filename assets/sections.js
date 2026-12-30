@@ -17,7 +17,7 @@ const tick=t=>{const d=Math.min(.05,(t-last)/1000||.016);last=t;const n=Math.cei
 const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e.at(-1).isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:finger?'-1px 0px':'-1px 0px 12% 0px'}).observe(el);
 
 /* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
-const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
+const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li a'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
 const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,shape:[...$('.skin',el).children].map(q=>q.getAttribute('width')/q.getAttribute('height')),pics:[...$('.skin',el).children].map(q=>q.tagName==='VIDEO'?screen(q):q),sw:spring(i?6:6.6),sh:spring(i?6:6.6),x:spring(i?5.6:6.4),y:spring(i?5.6:6.4),rx:spring(9),ry:spring(9),cx:0}));
 let now=-1,near=false,top=1,spots=[],mx=0,my=0;
 const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];['x','y','sw','sh'].forEach((k,i)=>{c[k].t=s[i];if(jump||calm)c[k].put(s[i])})});if(calm)draw(0,0,0)};
@@ -35,8 +35,7 @@ const draw=(d,n,t)=>{duo.forEach((c,i)=>{for(let k=0;k<n;k++){c.x.step(d);c.y.st
  /* leans with its own speed, drifts a little when at rest, turns towards the cursor */
  c.rx.t=cl(-c.y.v*.02,-16,16)-my*5;c.ry.t=cl(c.x.v*.02,-16,16)+mx*7;const w=c.sw.x,h=c.sh.x,f=calm?0:1,bob=Math.sin(t*.85+i*2.4)*Math.min(w,h)*.045*f;if(Math.abs(w-c.pw)+Math.abs(h-c.ph)>.05||!c.pw){c.pw=w;c.ph=h;c.el.style.width=w.toFixed(1)+'px';c.el.style.height=h.toFixed(1)+'px'}const sway=Math.sin(t*.62+i*1.7)*1.3*f;
  c.el.style.transform=`translate3d(${(c.x.x-w/2).toFixed(2)}px,${(c.y.x-h/2+bob).toFixed(2)}px,0) perspective(900px) rotateX(${c.rx.x.toFixed(2)}deg) rotateY(${c.ry.x.toFixed(2)}deg) rotate(${(c.side*(i?4.5:5.5)+sway+cl(c.x.v*.006,-5,5)).toFixed(2)}deg)`})};
-const goTo=i=>{const y=svc.getBoundingClientRect().top+scrollY,room=svc.offsetHeight-innerHeight;scrollTo({top:y+room*(i+.5)/words.length,behavior:'smooth'})};
-words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!step.matches)pick(i)});w.addEventListener('focus',()=>{if(!step.matches||w.matches(':focus-visible'))pick(i)});w.onclick=()=>step.matches&&!calm?goTo(i):pick(i)});
+words.forEach((w,i)=>{w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!step.matches)pick(i)});w.addEventListener('focus',()=>{if(!step.matches||w.matches(':focus-visible'))pick(i)})});
 live(pin,draw,on=>{near=on;if(on)duo.forEach(c=>c.el.classList.add('in'));duo.forEach(c=>c.pics.forEach((q,k)=>roll(q,on&&k===now)))});
 
 /* ---------- work: the pieces pass in front of the text on a shallow arc, moved by the scroll and by the cursor ---------- */

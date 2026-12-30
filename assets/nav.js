@@ -15,12 +15,12 @@ let q=0,was='';const look=()=>{q=0;const y=(parseFloat(getComputedStyle(nav).top
  if(under)nav.classList.toggle('nt',night(under));if(last)nav.style.setProperty('--ny',Math.min(0,last.getBoundingClientRect().top)+'px');
  if(home&&here){const n=scrollY+innerHeight>root.scrollHeight-40?'contact':here.id;if(n!==was)mark(was=n)}};
 const ask=()=>{if(!q)q=requestAnimationFrame(look)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);look();
-if(!home)return;
+if(!home){/* a service page: only its own footer is near */both.forEach(a=>a.addEventListener('click',e=>{const t=a.getAttribute('href')==='#contact'&&document.getElementById('contact');if(!t)return;e.preventDefault();if(all.open)all.close();t.scrollIntoView({behavior:calm?'instant':'smooth',block:'end'})}));return}
 const cover=document.createElement('div');cover.className='cover';cover.setAttribute('aria-hidden','true');document.body.append(cover);
 const goal=n=>{const e=document.getElementById(n),y=e.getBoundingClientRect().top-document.querySelector('main').getBoundingClientRect().top;return n==='contact'?root.scrollHeight:n==='process'?y+innerHeight*.42:y};
 const jump=n=>{scrollTo({top:goal(n),behavior:'instant'});const h=document.querySelector('#'+n+' h1,#'+n+' h2');if(h){h.tabIndex=-1;h.style.outline='0';h.focus({preventScroll:true})}look()};
 const go=n=>{if(calm)return jump(n);cover.style.background={services:'var(--navy)',work:'var(--navy)',process:'var(--ink)'}[n]||'var(--sail)';cover.className='cover up';setTimeout(()=>{jump(n);setTimeout(()=>cover.className='cover off',90)},230)};
 both.forEach(a=>a.addEventListener('click',e=>{const n=id(a);if(!document.getElementById(n)||e.metaKey||e.ctrlKey)return;e.preventDefault();if(all.open)all.close();history.replaceState(null,'',n==='hero'?location.pathname+location.search:'#'+n);go(n)}));
 /* somebody comes from another page with #work in the address: the parts get their heights from the scripts, so look for the place again when all is laid out */
-const want=location.hash.slice(1);if(want&&document.getElementById(want)){if('scrollRestoration'in history)history.scrollRestoration='manual';const f=()=>jump(want);f();document.fonts.ready.then(()=>requestAnimationFrame(f));addEventListener('load',()=>setTimeout(f,60),{once:true})}
+const want=location.hash.slice(1);if(want&&document.getElementById(want)){if('scrollRestoration'in history)history.scrollRestoration='manual';const f=()=>jump(want);f();document.fonts.ready.then(()=>requestAnimationFrame(()=>{f();root.classList.remove('jump')}));addEventListener('load',()=>setTimeout(f,60),{once:true})}
 })();

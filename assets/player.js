@@ -15,7 +15,8 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.meta
 /* the large film of the opening needs the whole window */
 const film=document.querySelector('.film .play');film&&film.addEventListener('click',()=>set(false));
 /* the hint about the key shows itself once, for a few seconds */
-if(matchMedia('(hover:hover)').matches){setTimeout(()=>{if(!open&&scrollY<innerHeight*.6){tab.classList.add('hint');setTimeout(()=>tab.classList.remove('hint'),6500)}},2600)}
+let told=false;try{told=sessionStorage.getItem('told');sessionStorage.setItem('told','1')}catch(e){}
+if(!told&&matchMedia('(hover:hover)').matches){setTimeout(()=>{if(!open&&scrollY<innerHeight*.6){tab.classList.add('hint');setTimeout(()=>tab.classList.remove('hint'),6500)}},2600)}
 /* the drawer has no color of its own: it wears the ground of the section that is on screen */
 const parts=[...page.querySelectorAll('.hero,.svc,.work,.proc,.about,.shore')],light=root.classList.contains('light');let worn='';
 const tone=()=>{const y=innerHeight*.5;let hit=null;for(const p of parts){const r=p.getBoundingClientRect();if(r.top<=y&&r.bottom>y){hit=p;if(p.className.includes('about'))break}}
@@ -36,6 +37,9 @@ bar.addEventListener('input',()=>{held=true;paint()});bar.addEventListener('chan
 for(const e of['play','pause'])audio.addEventListener(e,state);for(const e of['timeupdate','loadedmetadata','durationchange'])audio.addEventListener(e,paint);
 audio.addEventListener('ended',()=>pick(at+1,true));audio.addEventListener('error',()=>{if(audio.getAttribute('src')){say.hidden=false;state()}});
 if('mediaSession'in navigator)for(const[k,f]of[['play',start],['pause',()=>audio.pause()],['previoustrack',back],['nexttrack',()=>pick(at+1,true)],['seekbackward',()=>skip(-10)],['seekforward',()=>skip(10)],['seekto',e=>seek(e.seekTime)]])try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}
+/* the music goes on when somebody opens another page of the site */
+const carry=()=>{try{const m=JSON.parse(sessionStorage.getItem('song'));if(m&&songs[m[0]]){at=m[0];audio.src=dir+songs[at].file;show();seek(m[1]);if(m[2])start()}}catch(e){}};
+addEventListener('pagehide',()=>{if(!audio.getAttribute('src'))return;try{sessionStorage.setItem('song',JSON.stringify([at,audio.currentTime,!audio.paused]))}catch(e){}audio.pause()});addEventListener('pageshow',e=>e.persisted&&songs.length&&carry());
 /* the list is fetched with the page, the pictures when the drawer is opened, the sound when somebody asks for it */
-const ready=fetch(dir+'tracks.json?'+fresh).then(r=>r.json()).then(j=>{songs=j;list.replaceChildren(...songs.map((s,i)=>{const l=document.createElement('li'),b=document.createElement('button'),p=document.createElement('img'),d=document.createElement('div'),t=document.createElement('strong'),n=document.createElement('span');b.type='button';p.src=dir+s.cover;p.alt='';p.loading='lazy';p.width=p.height=44;t.textContent=s.title;n.textContent=s.artist;d.append(t,n);b.append(p,d);b.addEventListener('click',()=>i===at&&audio.getAttribute('src')?toggle():pick(i,true));l.append(b);return l}));const z=document.createElement('li');z.className='note';z.textContent='All songs were brought to the same volume. Nothing else was changed.';list.append(z);show();paint()}).catch(()=>{say.hidden=false});
+const ready=fetch(dir+'tracks.json?'+fresh).then(r=>r.json()).then(j=>{songs=j;list.replaceChildren(...songs.map((s,i)=>{const l=document.createElement('li'),b=document.createElement('button'),p=document.createElement('img'),d=document.createElement('div'),t=document.createElement('strong'),n=document.createElement('span');b.type='button';p.src=dir+s.cover;p.alt='';p.loading='lazy';p.width=p.height=44;t.textContent=s.title;n.textContent=s.artist;d.append(t,n);b.append(p,d);b.addEventListener('click',()=>i===at&&audio.getAttribute('src')?toggle():pick(i,true));l.append(b);return l}));const z=document.createElement('li');z.className='note';z.textContent='All songs were brought to the same volume. Nothing else was changed.';list.append(z);show();paint();carry()}).catch(()=>{say.hidden=false});
 })();
