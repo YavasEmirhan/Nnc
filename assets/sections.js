@@ -3,7 +3,10 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* Two playing videos make Chrome slow the whole page down to 30 frames. So the clips play out of sight and are drawn onto a
    canvas; the page keeps its full frame rate. They load and play only while they can be seen */
-const screen=v=>{if(calm||!v.requestVideoFrameCallback)return v;const c=document.createElement('canvas'),g=c.getContext('2d');/* see-through until the first frame, so the still picture behind it shows */c.style.background=`url(${v.poster}) center/cover`;v.after(c);v.style.visibility='hidden';c.clip=v;
+/* iPhones and iPads show the clip itself, they do that with next to no work and do not slow down */
+const finger=matchMedia('(hover:none),(max-width:820px)').matches;
+const ios=window.CSS&&CSS.supports('-webkit-touch-callout','none');
+const screen=v=>{if(calm||ios||!v.requestVideoFrameCallback)return v;const c=document.createElement('canvas'),g=c.getContext('2d');/* see-through until the first frame, so the still picture behind it shows */c.style.background=`url(${v.poster}) center/cover`;v.after(c);v.style.visibility='hidden';c.clip=v;
  const f=()=>{if(v.videoWidth&&c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}g.drawImage(v,0,0);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);return c};
 const roll=(el,on)=>{const v=el&&(el.clip||el);if(!v||v.tagName!=='VIDEO')return;if(on&&!calm){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()};
 /* a spring without bounce. It keeps its speed when the target changes on the way, so nothing ever snaps. w = how quick */
@@ -11,7 +14,7 @@ const spring=w=>({x:0,v:0,t:0,step(d){const a=w*w*(this.t-this.x)-2*w*this.v;thi
 /* one clock for both sections, it sleeps when neither is on screen */
 const jobsOn=new Set();let raf=0,last=0;
 const tick=t=>{const d=Math.min(.05,(t-last)/1000||.016);last=t;const n=Math.ceil(d/.009);jobsOn.forEach(f=>f(d/n,n,t/1000));raf=jobsOn.size?requestAnimationFrame(tick):0};
-const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e.at(-1).isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'12% 0px'}).observe(el);
+const live=(el,f,seen)=>new IntersectionObserver(e=>{const on=e.at(-1).isIntersecting;seen&&seen(on);if(calm)return;on?jobsOn.add(f):jobsOn.delete(f);if(jobsOn.size&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:finger?'-1px 0px':'-1px 0px 12% 0px'}).observe(el);
 
 /* ---------- services: one pair of prints glides from word to word, the picture changes on the way ---------- */
 const svc=$('.svc'),pin=$('.svc-pin'),stage=$('.svc-stage'),list=$('.svc ul'),words=$$('.svc li button'),notes=$$('.svc-note p'),step=matchMedia('(hover:none),(max-width:820px)');
@@ -19,7 +22,7 @@ const duo=$$('.duo').map((el,i)=>({el,side:i?1:-1,shape:[...$('.skin',el).childr
 let now=-1,near=false,top=1,spots=[],mx=0,my=0;
 const place=jump=>{const p=spots[now];if(!p)return;duo.forEach(c=>{const s=p[c.side<0?0:1];['x','y','sw','sh'].forEach((k,i)=>{c[k].t=s[i];if(jump||calm)c[k].put(s[i])})});if(calm)draw(0,0,0)};
 /* each piece is shown whole, in the shape it was made in: a reel stands upright, a website lies flat. All get about the same area */
-const lay=()=>{const phone=step.matches,W=stage.clientWidth,fs=parseFloat(getComputedStyle(words[0]).fontSize),top0=phone?Math.min(innerHeight*.33,W*.74):0;list.style.paddingTop=phone?top0*1.1+'px':'';
+const lay=()=>{const phone=step.matches,W=stage.clientWidth,fs=parseFloat(getComputedStyle(words[0]).fontSize),cs=getComputedStyle(pin),/* what is left for the prints once the words and the lines below them have their place */free=()=>{list.style.paddingTop='0px';return pin.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2*(parseFloat(cs.rowGap)||0)-$('.svc .bar').offsetHeight-$('.svc-end').offsetHeight-list.offsetHeight},top0=phone?Math.max(90,Math.min(innerHeight*.33,W*.74,calm?1e4:free()/1.1)):0;list.style.paddingTop=phone?top0*1.1+'px':'';
  const b=stage.getBoundingClientRect(),H=stage.clientHeight,R=words.map(q=>{const r=q.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width/2,h:r.height}});
  spots=R.map((r,i)=>{const [a,z]=duo.map(c=>c.shape[i]);if(phone){/* side by side above the words */
    let A=[a,z].map(q=>[Math.sqrt(q),1/Math.sqrt(q)]);const k=Math.min(W*.9/(A[0][0]+A[1][0]),top0*.96/Math.max(A[0][1],A[1][1]));A=A.map(q=>q.map(v=>v*k));const gap=W*.035,l=(W-A[0][0]-A[1][0]-gap)/2;

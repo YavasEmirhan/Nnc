@@ -97,9 +97,16 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
  .desk{grid-template-columns:1fr;gap:56px}.lead{gap:36px}.lead h3{font-size:clamp(48px,14.5vw,88px)}.text{max-width:none;font-size:22px;line-height:1.25}
  .job{--h:min(74vw,440px)}.wide{--h:min(46vw,280px)}.jobs{top:56%}
 }
-@media(max-width:820px) and (max-height:700px){.svc{--fs:min(15vw,7.6svh)}.svc-pin{gap:12px}.svc-more{font-size:16px}}
+/* phones: with the address bar in view everything still has to fit into the window */
+@media(max-width:500px){.svc{--fs:min(14.6vw,7.2svh)}.svc-pin{gap:12px;padding-bottom:18px}.svc-end{gap:8px;line-height:1.3}.svc-more{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.js .svc{height:auto}.js .svc-pin{position:static;height:auto;min-height:100svh}
  .jobs{position:static;height:auto;display:flex;flex-wrap:wrap;gap:20px;pointer-events:auto;grid-column:1/-1;margin-top:56px}.js .job{position:static;visibility:visible}}
+
+/* phones: the same paper and the same chart, printed together beforehand and cut to what a phone shows. Four times lighter in memory, nothing left to blend while scrolling */
+@media(max-width:500px) and (max-aspect-ratio:4/5){
+ .hero::before{background:linear-gradient(90deg,rgba(222,205,176,.26),transparent 13%,transparent 87%,rgba(222,205,176,.26)),url(sheet-p1.webp) 0 100%/auto 100svh no-repeat,url(tile-sail-p.webp) 50% 100%/640px var(--sail);background-blend-mode:normal}
+ .svc-pin,.work-pin{background:url(sheet-p2.webp) 0 0/auto 100svh no-repeat,url(tile-navy-p.webp) 50% 0/640px var(--navy);background-blend-mode:normal}.work-pin{background-image:url(sheet-p4.webp),url(tile-navy-p.webp)}
+}
 
 /* ---------- process: the lighthouse rises, the camera climbs to its lamp, the light then walks through the six steps ---------- */
 .proc{position:relative;background:var(--ink);color:var(--sail)}
@@ -108,6 +115,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .cam img{position:absolute;display:block}
 .cam .all{left:0;top:0;width:100%;height:100%}
+/* a tall phone gets upright cuts of these pictures */
+.slim .all{left:30%;width:51.875%}
 .cam.w{visibility:hidden}.js .cam.w{visibility:visible}
 .js .cam.t,.js .cam.s,.js .cam.f,.js .cam.l{visibility:hidden}
 .cam.f,.cam.l{display:block;object-fit:cover}
@@ -140,25 +149,26 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .tour{position:relative;width:min(100%,86vw,98vh);width:min(100%,86vw,98svh);aspect-ratio:16/9;overflow:hidden;border-radius:clamp(10px,1.15vw,22px);background:var(--gold)}
 .tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:760px),(max-aspect-ratio:4/5){.last{background-size:640px,auto 960px;background-position:50% 0,right -190px top 0}.tour{width:100%;aspect-ratio:4/5}.vow{max-width:none}}
+@media(max-width:500px) and (max-aspect-ratio:4/5){.last{background:url(sheet-pc.webp) right -13px top 0/auto 960px no-repeat,url(tile-sail-p.webp) 50% 0/640px var(--sail);background-blend-mode:normal}}
 @media(prefers-reduced-motion:reduce){.js .last{margin-top:0;box-shadow:none}}
 
-/* ---------- the footer: a large card on the same sheet as About, half a window high. Our name painted on a brick wall under three lamps (wall.js switches them and brings the heart) ---------- */
-.shore{--ch:max(50vh,400px);--ch:max(50svh,400px);position:relative;z-index:1;height:var(--ch);margin:0 var(--pad);border-radius:clamp(20px,2.3vw,44px);overflow:hidden;color:var(--sail);background:#050c18;isolation:isolate;box-shadow:0 1.4vw 3vw -.4vw rgba(7,23,38,.42),0 .3vw .8vw rgba(7,23,38,.2)}
+/* ---------- the footer: a large card on the same sheet as About, half a window high. Our name painted on a brick wall under three lamps (wall.js switches them and lets somebody spray the heart) ---------- */
+.shore{--ch:max(50vh,400px);--ch:max(50svh,400px);position:relative;z-index:1;height:var(--ch);margin:0 var(--pad);border-radius:clamp(20px,2.3vw,44px);overflow:hidden;color:var(--sail);background:#02050a;isolation:isolate;box-shadow:0 1.4vw 3vw -.4vw rgba(7,23,38,.42),0 .3vw .8vw rgba(7,23,38,.2)}
 .js .shore.live{transform:translateY(9vh) scale(.955);transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.22,1,.3,1)}.js .shore.in{transform:none}
-.wall,.wall img{position:absolute;inset:0;width:100%;height:100%}.wall{z-index:-1;overflow:hidden}.wall img{object-fit:cover;object-position:0 20%}
-.fx{position:absolute;pointer-events:none}.off{position:absolute;inset:0;background-size:100% 100%;mix-blend-mode:multiply;transition:opacity 55ms linear}.love,.shade{position:absolute}
+.wall,.wall img{position:absolute;inset:0;width:100%;height:100%}.wall{z-index:-1;overflow:hidden}.wall picture img{object-fit:cover;object-position:0 46%}
+.fx{position:absolute;pointer-events:none}.off{position:absolute;inset:0;background-size:100% 100%;transition:opacity 55ms linear}.love,.guest{position:absolute;display:block;opacity:0}.love.dry{opacity:1;transition:opacity .8s}.guest{transition:opacity .7s;object-fit:fill;-webkit-mask:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
 .shore .bar{position:relative;padding:clamp(20px,3svh,34px) clamp(20px,2.2vw,44px) 0;text-shadow:0 0 10px rgba(3,8,16,.85)}
-/* the words begin where the heart ends: 57% of the width of the picture */
-.hail{position:absolute;left:max(59%,var(--ch)*1.2);right:clamp(20px,2.2vw,44px);top:clamp(80px,25%,190px)}
+/* between the heart and the words is the place of the man who paints it */
+.hail{position:absolute;left:71.5%;right:clamp(20px,2.2vw,44px);top:clamp(76px,23%,190px)}
 .call{font-size:clamp(27px,min(2.8vw,6.2svh),60px);font-weight:650;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
 .reach{display:grid;justify-items:start;gap:clamp(8px,1.5svh,16px);margin-top:clamp(16px,3svh,34px);font-weight:650;font-size:clamp(17px,1.2vw,21px);line-height:1.3}
-.reach p{display:flex;flex-wrap:wrap;gap:4px clamp(18px,1.7vw,30px)}.reach .btn{margin-bottom:.35em}
+.reach p{display:flex;flex-wrap:wrap;gap:4px clamp(11px,1.15vw,28px)}.reach .btn{margin-bottom:.35em}
 .shore .btn{background:var(--gold);color:var(--ink)}.shore .btn:hover{background:var(--sail)}
 .reach p a{padding-top:.2em;border-bottom:2px solid transparent;transition:border-color .25s}.reach p a:hover{border-color:var(--gold)}
 .shore :focus-visible{outline-color:var(--gold)}
-.fine{position:absolute;right:clamp(20px,2.2vw,44px);bottom:clamp(14px,2.2svh,26px);font-weight:600;font-size:16px}
-@media(max-width:760px),(max-aspect-ratio:9/10){.shore{height:auto;min-height:50svh;margin:0 12px}.last{padding-bottom:12px}.wall img{height:auto;object-fit:fill}
- .shore .bar{position:absolute;left:0;right:0;top:0;padding:20px 20px 0}.hail{position:relative;left:auto;right:auto;top:auto;padding:calc((100vw - 24px)*.6) 20px 74px}.call{font-size:clamp(30px,8.2vw,58px)}.fine{right:auto;left:20px;bottom:20px}}
+.fine{position:absolute;left:clamp(20px,2.2vw,44px);bottom:clamp(14px,2.2svh,26px);font-weight:600;font-size:16px}
+@media(max-width:960px),(max-aspect-ratio:9/10){.shore{height:auto;min-height:50svh;margin:0 12px}.last{padding-bottom:12px}.wall picture img{height:auto;object-fit:fill}
+ .shore .bar{position:absolute;left:0;right:0;top:0;padding:20px 20px 0}.hail{position:relative;left:auto;right:auto;top:auto;padding:calc((100vw - 24px)*.665) 20px 74px}.call{font-size:clamp(30px,8.2vw,58px)}.fine{left:20px;bottom:20px}}
 @media(prefers-reduced-motion:reduce){.js .shore.live{transform:none;transition:none}}
 
 /* ---------- the music player: a drawer behind the page. The page slides aside, the drawer wears the same ground as the section on screen ---------- */
@@ -205,6 +215,6 @@ main{position:relative;z-index:1}
 main:has(.film.open)~.tab{opacity:0;pointer-events:none}.tab{transition:opacity .35s}
 @media(hover:hover){.tab:hover span,.tab.hint span{opacity:1;transform:translate(0,-50%)}.listening .tab span{display:none}}
 @media(hover:none){.tab span,.shut .key{display:none}.shut{font-size:18px}.shut i::first-letter{text-transform:uppercase}}.shut i{font-style:normal;display:inline-block}@media(hover:none){.shut .to{display:none}}
-@media(max-width:480px){:root{--dw:min(330px,100vw - 48px)}.deck{padding:14px 20px 0 22px}.tab{top:58%}}
+@media(max-width:480px){:root{--dw:min(330px,100vw - 48px)}.deck{padding:14px 20px 0 22px}.tab{top:49%;width:32px;height:46px}}
 @media(max-height:560px){.now img{width:60px;height:60px}.now{margin-top:2px}.clock{margin-top:10px}.keys{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.sliding main,.sliding .tab.tab{transition:none}.playing .tab i,.now.turn img,.now.turn p{animation:none}}

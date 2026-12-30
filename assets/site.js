@@ -99,7 +99,8 @@ new IntersectionObserver(e=>{vis=e.at(-1).isIntersecting;if(calm||open||!on)retu
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.setTransform(1,0,0,1,0,0);g.drawImage(mask,0,0);
   /* a thin rim without stars keeps the letter edges clean */
   g.globalCompositeOperation='source-atop';g.drawImage(rim,0,0)};
- const loop=t=>{if(!on){last=0;return}if(last)T+=Math.min(.1,(t-last)/1000);last=t;draw();requestAnimationFrame(loop)};
- const go=()=>{fit();PLATE.onload=()=>{if(calm){draw()}};PLATE.src='assets/slogan-sky.webp';addEventListener('resize',fit);if(calm)return;new IntersectionObserver(e=>{const v=e.at(-1).isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else on=v}).observe(box);requestAnimationFrame(loop)};
+ /* phones: thirty pictures a second are plenty for a sky that hardly moves, the rest belongs to the scrolling */
+ const lazy=matchMedia('(hover:none)').matches;const loop=t=>{if(!on){last=0;return}if(lazy&&last&&t-last<30){requestAnimationFrame(loop);return}if(last)T+=Math.min(.1,(t-last)/1000);last=t;draw();requestAnimationFrame(loop)};
+ const go=()=>{fit();PLATE.onload=()=>{if(calm){draw()}};PLATE.src=innerWidth<=500?'assets/slogan-sky-p.webp':'assets/slogan-sky.webp';addEventListener('resize',fit);if(calm)return;new IntersectionObserver(e=>{const v=e.at(-1).isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else on=v}).observe(box);requestAnimationFrame(loop)};
  (document.fonts?document.fonts.load(FONT(60),'Ideas'):Promise.resolve()).then(go,go)})();
 })();

@@ -64,10 +64,12 @@ void main(){float a=g.x+T*(.030+e.z),m=g.y,s=sin(a);vec4 n=dust(a,m);float near=
  vec3 k=mix(mix(vec3(.62,.78,1.),vec3(1.,.97,.90),smoothstep(.0,.55,e.y)),vec3(1.,.80,.50),smoothstep(.72,1.,e.y));k=mix(k,mix(vec3(1.,.76,.34),vec3(1.,.95,.80),hot),clamp(lit*1.05,0.,1.));c=vec4(k*b,b);}`;
 const GRAINF=`#version 300 es
 precision highp float;in vec4 c;in float soft_;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float f=mix(exp(-r*5.2)*(1.-r),smoothstep(1.,.62,r)*(.55+.45*r)*.5,soft_);vec3 k=min(c.rgb*f,vec3(1.));float a=max(k.r,max(k.g,k.b));o=vec4(k,a);}`;
-const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error('ring '+gl.getShaderInfoLog(x));return x},prog=(v,f,at)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));at.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('ring '+gl.getProgramInfoLog(p));const u={};['R','G','O','K','T','LA','SEEN','D','L','Q'].forEach(n=>u[n]=gl.getUniformLocation(p,n));return{p,u}};
-const l4=new Float32Array(24),l1=new Float32Array(6);let cloud,grain,vq,vg,tex,lost=false;
-const build=()=>{
- const map=prog(QUAD,MAP,['p']);cloud=prog(QUAD,CLOUD,['p']);grain=prog(GRAINV,GRAINF,['g','e']);
+/* the programs are only ordered here. Asking for one before it is done would stop the whole page, on a phone for up to a second */
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},order=(v,f,at)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));at.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);return p},prog=p=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('ring '+gl.getProgramInfoLog(p));const u={};['R','G','O','K','T','LA','SEEN','D','L','Q'].forEach(n=>u[n]=gl.getUniformLocation(p,n));return{p,u}};
+const l4=new Float32Array(24),l1=new Float32Array(6);let cloud,grain,vq,vg,tex,lost=true,state=0;const par=gl.getExtension('KHR_parallel_shader_compile');
+const place=()=>[order(QUAD,MAP,['p']),order(QUAD,CLOUD,['p']),order(GRAINV,GRAINF,['g','e'])];
+const build=P=>{
+ const map=prog(P[0]);cloud=prog(P[1]);grain=prog(P[2]);
  vq=gl.createVertexArray();gl.bindVertexArray(vq);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,TW,TH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);[[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,...q));
  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.viewport(0,0,TW,TH);gl.disable(gl.BLEND);gl.useProgram(map.p);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.generateMipmap(gl.TEXTURE_2D);
@@ -76,14 +78,15 @@ const build=()=>{
  for(let i=0;i<N;i++){const k=r(),far=k>.84,big=i<(phone?16:46);let m=k<.52?.985+gs()*.054:k<.69?.868+gs()*.029:k<.84?1.105+gs()*.030:.99+gs()*.15;m=Math.min(1.33,Math.max(.68,m));const sz=big?5+r()*9:.36+Math.pow(r(),10)*2.4+r()*.30;
   B.set([r()*Math.PI*2,big?.9+r()*.28:m,gs()*(far?.030:.0125)*(big?2.4:1),sz,big?.10+r()*.16:.20+Math.pow(r(),3.4)*.95,r(),(r()-.5)*.011+(1-m)*.012+(big?.01:0),r()],i*8)}
  vg=gl.createVertexArray();gl.bindVertexArray(vg);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);[0,1].forEach(i=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)});gl.bindVertexArray(null)};
-try{build()}catch(e){console.warn(e.message);return null}
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',()=>{try{build();lost=false}catch(e){}});
-/* one picture of the whole ring. Gives back where it belongs on the page, null while the card is away */
-return{draw:(o,la,seen,clock,W,H,S,names)=>{if(lost)return null;
+const begin=()=>{const P=place(),t0=performance.now(),look=()=>{if(par?!P.every(p=>gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR))&&performance.now()-t0<8000:performance.now()-t0<500){setTimeout(look,60);return}try{build(P);lost=false;state=1;/* one picture out of sight, so that the first real one comes without a hitch */draw({lx:120,ly:200,rx:300,ry:80,cy:300,C:1,Z:.1},0,7,0,innerWidth,innerHeight,1,Array.from({length:6},()=>[0,0,1,1,0]))}catch(e){console.warn(e.message);state=-1}};look()};
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',begin);
+/* one picture of the whole ring. Gives back where it belongs on the page, null while the card is away or still preparing (state 0; -1 means it cannot do it) */
+const draw=(o,la,seen,clock,W,H,S,names)=>{if(lost)return null;
  const x0=Math.max(0,o.lx-o.rx*1.42),x1=Math.min(W,o.lx+o.rx*1.42),hh=Math.min(H,((o.ry+o.rx*Math.abs(o.Z))*1.36+o.rx*.09)*2),Y=o.cy-hh/2,w=Math.ceil((x1-x0)*S/16)*16,h=Math.ceil(hh*S/64)*64;if(cv.width!==w||cv.height<h||cv.height>h+192){cv.width=w;cv.height=h+64}
  const ch=cv.height;gl.viewport(0,0,w,ch);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.enable(gl.BLEND);
  names.forEach((n,i)=>{l4.set([(n[0]-x0)*S,(n[1]-Y)*S,n[2]*S,Math.max(1,n[3]*S)],i*4);l1[i]=n[4]});
  const put=(P,va)=>{gl.useProgram(P.p);gl.bindVertexArray(va);const u=P.u;gl.uniform2f(u.R,w,ch);gl.uniform4f(u.G,o.rx,o.ry,o.C,o.Z);gl.uniform2f(u.O,(o.lx-x0)*S,(o.cy-Y)*S);gl.uniform1f(u.K,S);gl.uniform1f(u.T,clock);gl.uniform1f(u.LA,la);gl.uniform1f(u.SEEN,seen);gl.uniform1i(u.D,0);gl.uniform4fv(u.L,l4);gl.uniform1fv(u.Q,l1)};
  put(cloud,vq);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);
  put(grain,vg);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.drawArrays(gl.POINTS,0,N);
- return{x0,Y,w,hh:ch,S,cv}}}};
+ return{x0,Y,w,hh:ch,S,cv}};
+begin();return{draw,state:()=>state}};
