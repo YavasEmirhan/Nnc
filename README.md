@@ -15,7 +15,7 @@ Preview: https://yavasemirhan.github.io/Nnc/
 - `assets/slogan-sky.webp` the night inside the letters of the slogan. It is drawn on a canvas by `assets/site.js`, moves slowly, and its brightest stars (`SKYDATA`) twinkle.
 - `assets/player.js`, `assets/music/` the music player, a drawer behind the right edge of the page (M or the tab opens it, Esc closes it). To add a song put the sound file and a square cover in `assets/music/` and describe them in `tracks.json` (title, artist, file, cover, length in seconds). The ten pieces in there now are test sounds made for this page; real songs need a license for public use on a business website
 - `#flag-s`, `-w`, `-p`, `-a`, `-c` in `index.html`: the signal flags in front of the section titles, one letter each, in our colors
-- `assets/services-film*.mp4` the film in About: a loop of 12.6 seconds that starts and ends on plain gold. `-s` 720p, `-tall` 4:5 for phones, the pictures of the same name are for visitors who asked for less motion. `assets/about.js` fetches, starts and pauses it. The sheet of About slides over the lighthouse: `process.js` makes its section one window longer for that
+- `assets/services-film-b*.mp4` the film in About: a loop of 14.1 seconds that starts and ends on plain gold. Digital shows four websites of ours, filmed from the live pages. `-s` 720p, `-tall` 4:5 for phones, the pictures of the same name are for visitors who asked for less motion. `assets/about.js` fetches, starts and pauses it. The sheet of About slides over the lighthouse: `process.js` makes its section one window longer for that
 - add `?light` to the address to see Services and Work on white
 
 The page carries `noindex` while it is a preview. Remove it before moving to the main domain.
