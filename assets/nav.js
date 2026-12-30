@@ -12,12 +12,12 @@ wide.addEventListener('change',e=>e.matches&&all.open&&all.close());
 const foot=document.querySelector('.shore .bar'),low=[];if(foot){const n=document.createElement('nav'),u=six();n.className='nav-end';n.setAttribute('aria-label','Main, once more');n.append(u);foot.append(n);low.push(...u.querySelectorAll('a'))}
 const both=[name,...links,...low,...ul.querySelectorAll('a')],mark=n=>both.forEach(a=>{const on=a!==name&&id(a)===n;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
 /* what lies under the words: paper or night */
-const parts=[...document.querySelectorAll('.hero,.svc,.work,.proc,.about,.eve,.tale,.shore')],night=e=>root.classList.contains('dusk')||e.matches('.svc,.work,.proc,.eve,.tale,.shore')&&!root.classList.contains('light'),big=home&&home.querySelector('.mark');
+const parts=[...document.querySelectorAll('.hero,.svc,.work,.proc,.about,.shore')],night=e=>root.classList.contains('dusk')||e.matches('.svc,.work,.proc,.shore')&&!root.classList.contains('light'),big=home&&home.querySelector('.mark');
 let q=0,was='',y0=scrollY,run=0,away=false;const Y=34;
 const look=()=>{q=0;let under=null,here=null;for(const p of parts){const r=p.getBoundingClientRect();if(r.top<=Y&&r.bottom>Y)under=p;if(r.top<=innerHeight*.45&&r.bottom>innerHeight*.45)here=p}
  if(under)nav.classList.toggle('nt',night(under));
  /* where something runs under the words they get a soft edge */
- nav.classList.toggle('veil',!!under&&under.matches('.hero,.about,.eve')&&under.getBoundingClientRect().top<(under===home?-40:-6));
+ nav.classList.toggle('veil',!!under&&under.matches('.hero,.about')&&under.getBoundingClientRect().top<(under===home?-40:-6));
  /* our name is large in the hero: the small one waits until that has gone */
  nav.classList.toggle('bare',!!big&&big.getBoundingClientRect().bottom>0);
  const d=scrollY-y0;if(Math.sign(d)!==Math.sign(run))run=0;run+=d;y0=scrollY;if(scrollY<24)away=false;else if(run>14)away=true;else if(run<-26)away=false;hide();

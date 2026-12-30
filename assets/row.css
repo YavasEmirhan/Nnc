@@ -4,7 +4,7 @@
 .scene{--h:min(58svh,42vw);display:flex;flex-direction:column;min-height:min(100svh,1500px);padding-top:clamp(92px,12.4svh,140px);padding-bottom:clamp(20px,3.6svh,48px)}
 .scene header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px clamp(30px,6vw,120px)}
 .scene h1{font-size:clamp(50px,min(5.4vw,9.6svh),124px);font-weight:650;line-height:.86;letter-spacing:-.045em}
-.scene header p{font-size:clamp(19px,1.5vw,29px);line-height:1.3;letter-spacing:-.012em;max-width:13.6em;text-wrap:balance}
+.scene header p{font-size:clamp(19px,1.5vw,29px);line-height:1.3;letter-spacing:-.012em;max-width:13.6em;text-align:right;text-wrap:balance}
 /* the row runs over the full width of the window */
 .row{position:relative;height:var(--h);margin:clamp(24px,4.4svh,60px) calc(var(--pad)*-1) 0;overflow:hidden;touch-action:pan-y;cursor:grab;list-style:none}.row:active{cursor:grabbing}
 .row li{position:absolute;left:0;top:0;height:100%;width:calc(var(--h)*var(--r));transform-origin:0 0;will-change:transform,opacity;opacity:0}
@@ -18,11 +18,11 @@
 .told-of h2{font-size:clamp(24px,1.95vw,38px);font-weight:650;letter-spacing:-.032em;line-height:1.1}.told-of p{font-size:clamp(17px,1.2vw,23px);line-height:1.38;margin-top:.3em;max-width:36em;color:rgba(10,37,65,.72);text-wrap:balance}
 .calm .foot-of{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px 40px;padding:clamp(40px,8svh,100px) 0 clamp(26px,4.4svh,54px)}.calm .five ul{display:flex;flex-wrap:wrap;gap:.1em .85em}.calm .five{flex:0 1 auto;max-width:100%;font-size:clamp(22px,1.7vw,32px)}.calm .note{margin:0;font-size:clamp(15px,.95vw,19px)}
 @media(max-width:860px),(max-aspect-ratio:1/1){
- .scene{--h:min(54svh,96vw)}.scene header{display:block}.scene header p{margin-top:14px;max-width:none}.scene h1{font-size:clamp(50px,13.4vw,104px)}
+ .scene{--h:min(54svh,96vw)}.scene header{display:block}.scene header p{margin-top:14px;max-width:none;text-align:left}.scene h1{font-size:clamp(50px,13.4vw,104px)}
  .row li{width:calc(var(--h)*.8)}
 }
 @media(max-width:860px){.scene{padding-top:104px}.told-of p{font-size:18px}.calm .foot-of{padding-top:46px}}
 html:not(.js) .row li:not(:first-child){display:none}html:not(.js) .told-of{gap:22px}html:not(.js) .told-of>div{grid-area:auto;opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.told-of>div,.told-of>.on{transition:none}}
-/* the page lies on navy; ?light at the end of the address shows it on paper, to compare */
+/* the service pages lie on navy */
 .dusk .calm.last{background:url(paper-d.webp) 50% 0/640px var(--navy);background-blend-mode:overlay}.dusk .calm .about{color:var(--sail)}.dusk .told-of p,.dusk .calm .note{color:rgba(247,245,239,.74)}.dusk .shore{box-shadow:0 1.4vw 3.4vw -.4vw rgba(2,8,15,.7)}.dusk{background:var(--navy)}
