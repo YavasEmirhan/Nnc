@@ -202,7 +202,7 @@ main{position:relative;z-index:1}
 .tab span{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(6px,-50%);white-space:nowrap;padding:.62em .8em .48em;border-radius:7px;background:var(--ink);color:var(--sail);font-weight:600;font-size:16px;line-height:1.2;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease)}.tab b{background:rgba(247,245,239,.18);margin:0 .1em}
 .tab:focus-visible{outline-color:var(--ink);outline-offset:-5px}
 main:has(.film.open)~.tab{opacity:0;pointer-events:none}.tab{transition:opacity .35s}
-@media(hover:hover){.tab:hover span,.tab:focus-visible span,.tab.hint span{opacity:1;transform:translate(0,-50%)}.listening .tab span{display:none}}
+@media(hover:hover){.tab:hover span,.tab.hint span{opacity:1;transform:translate(0,-50%)}.listening .tab span{display:none}}
 @media(hover:none){.tab span,.shut .key{display:none}.shut{font-size:18px}.shut i::first-letter{text-transform:uppercase}}.shut i{font-style:normal;display:inline-block}@media(hover:none){.shut .to{display:none}}
 @media(max-width:480px){:root{--dw:min(330px,100vw - 48px)}.deck{padding:14px 20px 0 22px}.tab{top:58%}}
 @media(max-height:560px){.now img{width:60px;height:60px}.now{margin-top:2px}.clock{margin-top:10px}.keys{padding-bottom:8px}}
