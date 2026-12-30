@@ -13,7 +13,7 @@ Preview: https://yavasemirhan.github.io/Nnc/
 - `assets/wall.js` what happens on the wall. The lamps come on one by one when the card is in view, and every few seconds one of them flickers (`wall-c-off-1..3.webp` are the dark of each lamp). Once per visit somebody comes out of the dark, sprays the gold heart and leaves: `wall-heart.mp4`, on phones `wall-heart-p.mp4`. The film begins and ends on the bare wall of the plate, `wall-b-heart.webp` is the finished heart that stays. Visitors who asked for less motion, and phones that refuse to play, see lit lamps and the finished heart. A change of the plate needs a new film.
 - Files that end in `-p` are for phones: `light-film-p.mp4` and `light-sea-p.mp4` are upright cuts of the lighthouse scene (from 30% of the width, 51.875% wide), `sheet-p*.webp` and `tile-*-p.webp` are the chart and the paper printed together beforehand. Touch screens fetch the film first and play it from memory, because phones do not load a film ahead by themselves.
 - `assets/slogan-sky.webp` the night inside the letters of the slogan. It is drawn on a canvas by `assets/site.js`, moves slowly, and its brightest stars (`SKYDATA`) twinkle.
-- `assets/player.js`, `assets/music/` the music player, a drawer behind the right edge of the page (M or the tab opens it, Esc closes it). To add a song put the sound file and a square cover in `assets/music/` and describe them in `tracks.json` (title, artist, file, cover, length in seconds). The ten pieces in there now are test sounds made for this page; real songs need a license for public use on a business website
+- `assets/player.js`, `assets/music/` the music player, a drawer behind the right edge of the page (M or the tab opens it, Esc closes it). To add a song put the sound file and a square cover in `assets/music/` and describe them in `tracks.json` (title, artist, file, cover, length in seconds, page of the source). The panel shows the source and the license under every song, so only songs under CC BY 4.0 fit without a change there
 - `#flag-s`, `-w`, `-p`, `-a`, `-c` in `index.html`: the signal flags in front of the section titles, one letter each, in our colors
 - `assets/services-film-b*.mp4` the film in About: a loop of 14.1 seconds that starts and ends on plain gold. Digital shows four websites of ours, filmed from the live pages. `-s` 720p, `-tall` 4:5 for phones, the pictures of the same name are for visitors who asked for less motion. `assets/about.js` fetches, starts and pauses it. The sheet of About slides over the lighthouse: `process.js` makes its section one window longer for that
 - add `?light` to the address to see Services and Work on white
@@ -24,3 +24,18 @@ Typeface: Anek Latin, SIL Open Font License (`assets/anek-latin-OFL.txt`).
 - `assets/paper-l.webp` and `paper-d.webp`: one repeating tile of rough handmade paper, light for Hero and dark for Services and Work. `site.css` lays it over the chart with a blend mode, so the drawing looks printed on it
 - `sheet-a1/a2/a4.webp` (wide windows) and `sheet-b1/b2/b4.webp` (squarer windows, phones): one old mariner's chart cut into three pieces for Hero, Services and Work. Every piece is as high as the window, so shore, soundings and the dashed course meet at the seams. The harbor of Chicago (community area boundaries, City of Chicago Data Portal) runs into Lake Michigan (Natural Earth, public domain); the two are joined by hand and drawn at different scales. Lettering is IM Fell English (SIL Open Font License). Depth figures and courses are decorative, not for navigation.
 - `sheet-c.webp`: the shore of the city at a larger scale, for About, from the same sources
+
+## Music
+
+Ten songs from the Free Music Archive, all under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: every song was brought to the same volume and saved as AAC.
+
+- "Night Jazz" by Ketsa, [Free Music Archive](https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/night-jazz/)
+- "Hollow Body Blues" by Mr Smith, [Free Music Archive](https://freemusicarchive.org/music/mr-smith/a-new-roar/hollow-body-blues/)
+- "Soul Epic" by Ketsa, [Free Music Archive](https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/soul-epic/)
+- "Funky Groove" by Cedric Galke, Fachhochschule Dortmund, [Free Music Archive](https://freemusicarchive.org/music/cedric-galke/single/funky-groove-1)
+- "Keepsake" by JMHBM (Beat Mekanik), [Free Music Archive](https://freemusicarchive.org/music/beat-mekanik/single/keepsake-1/)
+- "Midnight Relax Blues Jazz" by AurosonMusic, [Free Music Archive](https://freemusicarchive.org/music/aurosonmusic/single/blues-jazz-midnight-relax/)
+- "Sundown In Twang Town" by Mr Smith, [Free Music Archive](https://freemusicarchive.org/music/mr-smith/guitarista/sundown-in-twang-town/)
+- "Hard Love" by JMHBM (Beat Mekanik), [Free Music Archive](https://freemusicarchive.org/music/beat-mekanik/single/hard-love/)
+- "Meadow Call" by Jan-Michael Hökenschnieder, Fachhochschule Dortmund, [Free Music Archive](https://freemusicarchive.org/music/jan-michael-hokenschnieder/single/meadow-call/)
+- "LoFi Funky and Chunky" by legacyAlli, [Free Music Archive](https://freemusicarchive.org/music/legacyalli/instrumental-by-legacyalli-2024/rf-lofi-funky-and-chunky/)

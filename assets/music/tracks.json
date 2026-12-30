@@ -1,72 +1,82 @@
 [
  {
-  "title": "Test track 1",
-  "artist": "Song to come",
-  "file": "track-01.mp3",
-  "cover": "cover-01.svg",
-  "secs": 22
+  "title": "Night Jazz",
+  "artist": "Ketsa",
+  "file": "night-jazz.m4a",
+  "cover": "night-jazz.webp",
+  "secs": 217,
+  "source": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/night-jazz/"
  },
  {
-  "title": "Test track 2",
-  "artist": "Song to come",
-  "file": "track-02.mp3",
-  "cover": "cover-02.svg",
-  "secs": 22
+  "title": "Hollow Body Blues",
+  "artist": "Mr Smith",
+  "file": "hollow-body-blues.m4a",
+  "cover": "hollow-body-blues.webp",
+  "secs": 133,
+  "source": "https://freemusicarchive.org/music/mr-smith/a-new-roar/hollow-body-blues/"
  },
  {
-  "title": "Test track 3",
-  "artist": "Song to come",
-  "file": "track-03.mp3",
-  "cover": "cover-03.svg",
-  "secs": 24
+  "title": "Soul Epic",
+  "artist": "Ketsa",
+  "file": "soul-epic.m4a",
+  "cover": "soul-epic.webp",
+  "secs": 197,
+  "source": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/soul-epic/"
  },
  {
-  "title": "Test track 4",
-  "artist": "Song to come",
-  "file": "track-04.mp3",
-  "cover": "cover-04.svg",
-  "secs": 19
+  "title": "Funky Groove",
+  "artist": "Cedric Galke, FH Dortmund",
+  "file": "funky-groove.m4a",
+  "cover": "funky-groove.webp",
+  "secs": 255,
+  "source": "https://freemusicarchive.org/music/cedric-galke/single/funky-groove-1"
  },
  {
-  "title": "Test track 5",
-  "artist": "Song to come",
-  "file": "track-05.mp3",
-  "cover": "cover-05.svg",
-  "secs": 23
+  "title": "Keepsake",
+  "artist": "JMHBM (Beat Mekanik)",
+  "file": "keepsake.m4a",
+  "cover": "keepsake.webp",
+  "secs": 198,
+  "source": "https://freemusicarchive.org/music/beat-mekanik/single/keepsake-1/"
  },
  {
-  "title": "Test track 6",
-  "artist": "Song to come",
-  "file": "track-06.mp3",
-  "cover": "cover-06.svg",
-  "secs": 23
+  "title": "Midnight Relax Blues Jazz",
+  "artist": "AurosonMusic",
+  "file": "midnight-relax-blues-jazz.m4a",
+  "cover": "midnight-relax-blues-jazz.webp",
+  "secs": 196,
+  "source": "https://freemusicarchive.org/music/aurosonmusic/single/blues-jazz-midnight-relax/"
  },
  {
-  "title": "Test track 7",
-  "artist": "Song to come",
-  "file": "track-07.mp3",
-  "cover": "cover-07.svg",
-  "secs": 18
+  "title": "Sundown In Twang Town",
+  "artist": "Mr Smith",
+  "file": "sundown-in-twang-town.m4a",
+  "cover": "sundown-in-twang-town.webp",
+  "secs": 165,
+  "source": "https://freemusicarchive.org/music/mr-smith/guitarista/sundown-in-twang-town/"
  },
  {
-  "title": "Test track 8",
-  "artist": "Song to come",
-  "file": "track-08.mp3",
-  "cover": "cover-08.svg",
-  "secs": 20
+  "title": "Hard Love",
+  "artist": "JMHBM (Beat Mekanik)",
+  "file": "hard-love.m4a",
+  "cover": "hard-love.webp",
+  "secs": 152,
+  "source": "https://freemusicarchive.org/music/beat-mekanik/single/hard-love/"
  },
  {
-  "title": "Test track 9",
-  "artist": "Song to come",
-  "file": "track-09.mp3",
-  "cover": "cover-09.svg",
-  "secs": 21
+  "title": "Meadow Call",
+  "artist": "Jan-Michael Hökenschnieder, FH Dortmund",
+  "file": "meadow-call.m4a",
+  "cover": "meadow-call.webp",
+  "secs": 192,
+  "source": "https://freemusicarchive.org/music/jan-michael-hokenschnieder/single/meadow-call/"
  },
  {
-  "title": "Test track 10",
-  "artist": "Song to come",
-  "file": "track-10.mp3",
-  "cover": "cover-10.svg",
-  "secs": 26
+  "title": "LoFi Funky and Chunky",
+  "artist": "legacyAlli",
+  "file": "lofi-funky-and-chunky.m4a",
+  "cover": "lofi-funky-and-chunky.webp",
+  "secs": 122,
+  "source": "https://freemusicarchive.org/music/legacyalli/instrumental-by-legacyalli-2024/rf-lofi-funky-and-chunky/"
  }
 ]
