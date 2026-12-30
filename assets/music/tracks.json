@@ -1,0 +1,72 @@
+[
+ {
+  "title": "Test track 1",
+  "artist": "Song to come",
+  "file": "track-01.mp3",
+  "cover": "cover-01.svg",
+  "secs": 22
+ },
+ {
+  "title": "Test track 2",
+  "artist": "Song to come",
+  "file": "track-02.mp3",
+  "cover": "cover-02.svg",
+  "secs": 22
+ },
+ {
+  "title": "Test track 3",
+  "artist": "Song to come",
+  "file": "track-03.mp3",
+  "cover": "cover-03.svg",
+  "secs": 24
+ },
+ {
+  "title": "Test track 4",
+  "artist": "Song to come",
+  "file": "track-04.mp3",
+  "cover": "cover-04.svg",
+  "secs": 19
+ },
+ {
+  "title": "Test track 5",
+  "artist": "Song to come",
+  "file": "track-05.mp3",
+  "cover": "cover-05.svg",
+  "secs": 23
+ },
+ {
+  "title": "Test track 6",
+  "artist": "Song to come",
+  "file": "track-06.mp3",
+  "cover": "cover-06.svg",
+  "secs": 23
+ },
+ {
+  "title": "Test track 7",
+  "artist": "Song to come",
+  "file": "track-07.mp3",
+  "cover": "cover-07.svg",
+  "secs": 18
+ },
+ {
+  "title": "Test track 8",
+  "artist": "Song to come",
+  "file": "track-08.mp3",
+  "cover": "cover-08.svg",
+  "secs": 20
+ },
+ {
+  "title": "Test track 9",
+  "artist": "Song to come",
+  "file": "track-09.mp3",
+  "cover": "cover-09.svg",
+  "secs": 21
+ },
+ {
+  "title": "Test track 10",
+  "artist": "Song to come",
+  "file": "track-10.mp3",
+  "cover": "cover-10.svg",
+  "secs": 26
+ }
+]
