@@ -127,3 +127,18 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .js .orbit,.js .proc .bar{opacity:0}
 @media(prefers-reduced-motion:reduce){.deep{height:auto;min-height:100svh}.js .deep{position:relative}.js .orbit,.js .proc .bar{opacity:1}.js .cam.t{visibility:visible}.js .cam.w{visibility:hidden}.deep canvas{display:none}
  .orbit{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:34px;padding:calc(100svh + 40px) var(--pad) 70px}.orbit>li{position:static;width:auto}.orbit button,.orbit ul{position:static;transform:none;text-align:left;padding:0}.orbit ul{margin-top:10px}}
+
+/* ---------- about: back on paper. The sheet slides over the lighthouse, which stays where it is ---------- */
+.about{position:relative;z-index:2;color:var(--navy);padding:0 var(--pad) clamp(56px,7vw,120px);background:url(paper-l.webp) 50% 0/640px,url(sheet-c.webp) 100% 0/100% auto no-repeat var(--sail);background-blend-mode:multiply,normal}
+.js .about{margin-top:-100vh;margin-top:-100svh;box-shadow:0 -2vw 5vw rgba(3,12,22,.45)}
+.about .bar{padding-top:clamp(24px,3.6svh,40px);color:var(--ink)}
+.vow{max-width:21.4em;margin:clamp(56px,7.4vw,124px) 0 clamp(44px,5.4vw,92px);font-size:clamp(31px,3.95vw,76px);font-weight:650;line-height:1.07;letter-spacing:-.035em;text-wrap:pretty}
+.vow span{display:block}
+.tour{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--gold)}
+.tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hold{position:absolute;left:0;bottom:0;width:52px;height:52px;background:var(--navy);transition:background .25s}
+.hold i{position:absolute;left:50%;top:50%;width:14px;height:16px;margin:-8px 0 0 -7px;border:solid var(--sail);border-width:0 5px;transition:border-color .25s}
+.hold.off i{border-width:8px 0 8px 14px;border-color:transparent transparent transparent var(--sail);width:0;margin-left:-6px}
+.hold:hover{background:var(--ink)}.hold:focus-visible{outline-color:var(--sail);outline-offset:-6px}
+@media(max-width:760px),(max-aspect-ratio:4/5){.about{background-size:640px,auto 960px;background-position:50% 0,right -190px top 0}.tour{aspect-ratio:4/5}.vow{max-width:none}}
+@media(prefers-reduced-motion:reduce){.js .about{margin-top:0;box-shadow:none}}

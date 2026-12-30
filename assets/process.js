@@ -6,8 +6,10 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ph=(t,a,b
 let q=77;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const small0=()=>innerWidth<=820,W0=()=>small0()?2600:5200;
 /* the film: the rock breaks open, the lighthouse rises, the camera flies up to its lamp. F: when the camera has arrived, E: from here on the film shows the same water as the start of the endless sea, TURN: when the camera sets off */
 const F=+film.dataset.s,E=+film.dataset.e,TURN=[6.5,9.6],T={ring:[F-.15,F+2.45],text:[F+1.75,F+3],end:F+3},LT=.3247,LENS=.3315;/* height of the lamp in the last picture, and of the middle of its glass lens */
+/* the next section slides over the last picture like a sheet of paper; once it covers everything the scene may sleep */
+const over=!calm&&$('.about'),eye=proc.appendChild(document.createElement('i'));eye.style.cssText='position:absolute;left:0;right:0;top:0;pointer-events:none;bottom:'+(over?'100vh;bottom:100svh':0);
 let SLOT=50*Math.PI/180,room=170,W=1,H=1,D=1,iw=1,ih=1,small=false,t=0,run=false,seen=false,ready=false,raf=0,last=0,clock=0,pos=0,vel=0,want=0,mx=0,my=0,sx=0,sy=0;
-const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,sea,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*.75+'px'};
+const size=()=>{W=deep.clientWidth;H=calm?innerHeight:deep.clientHeight;D=Math.min(devicePixelRatio||1,W*H>1.6e6?1.5:2);iw=Math.max(W,H*16/9);ih=iw*9/16;small=W<=820;SLOT=(small?41:50)*Math.PI/180;[cb,cf].forEach(c=>{c.width=W*D;c.height=H*D});[rock,film,top,sea,shaft].forEach(c=>{c.style.width=iw+'px';c.style.height=ih+'px'});if(!calm)proc.style.height=H+(btn.length-1)*H*.62+H*(over?1.6:.75)+'px'};
 /* put a point of the picture (u,v) onto a point of the screen, without ever showing the edge of the picture */
 const cam=(el,u,v,s,x,y)=>{const w=iw*s,h=ih*s,X=w>=W?cl(x-u*w,W-w,0):x-u*w,Y=h>=H?cl(y-v*h,H-h,0):y-v*h;el.style.transform=`translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;return{X,Y,w,h,at:(a,b)=>[X+a*w,Y+b*h]}};
 /* the real stars of the picture, lifted out of it. The sky turns slowly round a point far below the horizon; what leaves on one side comes back on the other */
@@ -125,5 +127,5 @@ if(calm){load();const c=cam(top,.5,LT,1,small?W*.2:W/2,(H-ih)/2+LT*ih);shaft.sty
 let lw=innerWidth;addEventListener('resize',()=>{if(small&&innerWidth===lw)return;lw=innerWidth;size();measure()});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 let asleep=true;proc.early=()=>{if(asleep){asleep=false;load()}};new IntersectionObserver((e,o)=>{if(e.at(-1).isIntersecting){o.disconnect();proc.early()}},{rootMargin:'160% 0px'}).observe(proc);
-new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'4% 0px'}).observe(proc);
+new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'2% 0px'}).observe(eye);
 })();
