@@ -1,0 +1,35 @@
+/* a service page at night: one sentence, a row of pictures drifting by, then what the service covers */
+.eve{position:relative;display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;max-height:1500px;overflow:hidden;color:var(--sail);background:url(paper-d.webp) 50% 0/640px,url(sheet-a2.webp) 50% 0/auto 100vh no-repeat var(--navy);background-size:640px,auto 100svh;background-blend-mode:overlay,normal}
+@media(max-aspect-ratio:27/20){.eve{background-image:url(paper-d.webp),url(sheet-b2.webp)}}@media(max-aspect-ratio:4/5){.eve{background-position:50% 0,-20vh 0}}
+.eve .bar{padding:clamp(24px,3.6svh,40px) var(--pad) 0}
+.eve .say-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(16px,3svh,40px) var(--pad) clamp(18px,3.4svh,46px)}
+.eve h1{font-size:clamp(34px,min(4.5vw,8.2svh),104px);font-weight:650;line-height:1.03;letter-spacing:-.04em;max-width:15.4em;text-wrap:balance}
+.eve .btn{margin-top:clamp(18px,3.4svh,40px);background:var(--gold);color:var(--ink);font-weight:700;font-size:clamp(18px,1.25vw,22px)}.eve .btn:hover{background:var(--sail)}
+/* the row: every picture keeps its own shape, --r = width / height, --k = how tall next to the tallest */
+.drift{--h:clamp(230px,47svh,700px);--gap:clamp(14px,1.7vw,34px);flex:none;height:calc(var(--h) + clamp(26px,5.4svh,64px));overflow:hidden;cursor:grab;touch-action:pan-y}.drift:active{cursor:grabbing}
+.drift ul{list-style:none;display:flex;align-items:center;height:var(--h);width:max-content;will-change:transform}
+.drift li{flex:none;height:calc(var(--h)*var(--k));aspect-ratio:var(--r);margin-right:var(--gap);border-radius:clamp(16px,1.5vw,30px);overflow:hidden;background:var(--ink);position:relative;transform:translateZ(0)}
+.drift li>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.js .drift ul{opacity:0}.js .drift.in ul{opacity:1;transition:opacity .7s}
+/* ---- what it covers ---- */
+.reach-all{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(36px,6vw,120px);align-items:start;margin-top:clamp(56px,11svh,140px)}
+.reach-all h2{font-size:clamp(31px,3.3vw,66px);font-weight:650;line-height:1.05;letter-spacing:-.035em;max-width:11em;text-wrap:balance;margin-bottom:clamp(22px,4.4svh,52px);color:var(--navy)}
+.list{list-style:none;border-top:2px solid rgba(10,37,65,.16)}.list li{border-bottom:2px solid rgba(10,37,65,.16)}
+.list h3{font:inherit}.list button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-size:clamp(20px,1.55vw,29px);font-weight:600;letter-spacing:-.022em;line-height:1.15;padding:.66em .1em .5em 0;color:var(--navy);transition:color .2s}
+.list button i{position:relative;flex:none;width:26px;height:26px;margin:-.12em 0 0 20px;border-radius:50%;background:rgba(10,37,65,.09);transition:background .3s,transform .5s var(--ease)}.list button i::before,.list button i::after{content:"";position:absolute;left:7px;right:7px;top:12px;height:2px;background:currentColor}.list button i::after{transform:rotate(90deg)}
+.list .open button i{background:var(--gold);transform:rotate(135deg)}@media(hover:hover){.list button:hover i{background:var(--gold)}}
+.list .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}.list .open .fold{grid-template-rows:1fr}.list .fold>div{overflow:hidden;visibility:hidden;transition:visibility 0s .5s}.list .open .fold>div{visibility:visible;transition:none}
+.list .fold p{font-size:clamp(18px,1.2vw,22px);line-height:1.42;max-width:27em;padding:0 3em 1.15em 0;color:rgba(7,23,38,.78);text-wrap:balance}
+/* the frame takes the shape of the picture that comes */
+.see{position:sticky;top:clamp(92px,13svh,130px);height:min(72svh,46vw,760px);display:flex;justify-content:center;align-items:center}
+.frame{position:relative;overflow:hidden;border-radius:clamp(18px,1.7vw,32px);background:var(--ink);width:var(--fw,100%);height:var(--fh,100%);transition:width .7s var(--ease),height .7s var(--ease)}
+.frame>*{position:absolute;left:50%;top:50%;width:var(--fw);height:var(--fh);transform:translate(-50%,-50%);object-fit:cover;opacity:0;transition:opacity .45s}.frame>.on{opacity:1}
+.eve+.last .five{margin-top:clamp(48px,9svh,110px)}.eve+.last .five ul{display:flex;flex-wrap:wrap;gap:.1em .9em}.eve+.last .note{margin:clamp(30px,5svh,60px) 0 0}
+.eve+.last .about{padding-top:0}.js .eve+.last{margin-top:0;box-shadow:none}
+@media(max-width:860px),(max-aspect-ratio:4/5){
+ .eve h1{font-size:min(10.4vw,6.4svh)}.drift{--h:clamp(230px,45svh,620px)}
+ .reach-all{grid-template-columns:1fr;gap:0;margin-top:64px}.see{display:none}
+ .list .fold .frame{margin:0 0 20px;width:100%;height:auto;aspect-ratio:var(--ar,1);transition:none}.frame>*{width:100%;height:100%}.list .fold p{padding-right:1.5em}.list button{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.drift{overflow-x:auto}.js .drift ul{opacity:1}.frame,.frame>*,.list *{transition:none!important}}
+html:not(.js) .drift{overflow-x:auto}html:not(.js) .list .fold{grid-template-rows:1fr}html:not(.js) .list .fold>div{visibility:visible}
