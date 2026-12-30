@@ -17,7 +17,9 @@ const paint=()=>{const L=it.map((o,i)=>{const d=mod(i-x+N/2,N)-N/2,a=Math.min(1,
  let k=L.findIndex(q=>q.d>0);if(k<1)k=L.length-1;const A=L[k-1],B=L[k],t=cl(-A.d/(B.d-A.d),0,1),mid=(A.x+A.w/2)*(1-t)+(B.x+B.w/2)*t;
  L.forEach(q=>{const X=q.x-mid+W/2,on=X<W+4&&X+q.w>-4;q.o.el.style.visibility=on?'visible':'hidden';if(!on)return;q.o.el.style.opacity=q.op.toFixed(3);q.o.el.style.transform=`translate3d(${X.toFixed(2)}px,${((1-q.s)*H/2).toFixed(2)}px,0) scale(${q.s.toFixed(4)})`});
  const n=mod(Math.round(x),N);if(n!==now){now=n;says.forEach((q,i)=>q.classList.toggle('on',i===n));it.forEach((o,i)=>o.b.setAttribute('aria-pressed',i===n))}};
-const films=()=>it.forEach((o,i)=>{const on=near&&!document.hidden&&i===mod(Math.round(goal),N);if(on)wake(o);if(o.v)on?o.v.paused&&o.v.play().catch(()=>{}):o.v.pause()});
+/* the films wait until the pictures have arrived */
+let ready=document.readyState==='complete';addEventListener('load',()=>{ready=true;films()});
+const films=()=>ready&&it.forEach((o,i)=>{const on=near&&!document.hidden&&i===mod(Math.round(goal),N);if(on)wake(o);if(o.v)on?o.v.paused&&o.v.play().catch(()=>{}):o.v.pause()});
 const to=g=>{goal=g;films();run()};
 const step=t=>{raf=0;const d=Math.min(.04,(t-last)/1000||.016);last=t;if(!grab){const k=5.2;for(let i=0;i<4;i++){vel+=(k*k*(goal-x)-2*k*vel)*d/4;x+=vel*d/4}if(Math.abs(goal-x)<.0005&&Math.abs(vel)<.001){x=goal;vel=0}if(calm){x=goal;vel=0}}paint();if(near&&(grab||x!==goal))raf=requestAnimationFrame(step)};
 const run=()=>{if(!raf&&near){last=performance.now();raf=requestAnimationFrame(step)}};
