@@ -127,5 +127,5 @@ if(calm){load();const c=cam(top,.5,LT,1,small?W*.2:W/2,(H-ih)/2+LT*ih);shaft.sty
 let lw=innerWidth;addEventListener('resize',()=>{if(small&&innerWidth===lw)return;lw=innerWidth;size();measure()});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 let asleep=true;proc.early=()=>{if(asleep){asleep=false;load()}};new IntersectionObserver((e,o)=>{if(e.at(-1).isIntersecting){o.disconnect();proc.early()}},{rootMargin:'160% 0px'}).observe(proc);
-new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'2% 0px'}).observe(eye);
+new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&!raf){last=0;raf=requestAnimationFrame(frame)}},{rootMargin:'-2px 0px 2%'}).observe(eye);
 })();
