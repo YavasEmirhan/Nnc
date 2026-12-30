@@ -7,7 +7,7 @@ const img=wall.querySelector('picture img'),calm=matchMedia('(prefers-reduced-mo
 const FILM={wide:['assets/wall-heart.mp4',1650,470,2400,1762.5],tall:['assets/wall-heart-p.mp4',1650,470,1005,1348.4]};
 const upright=()=>getComputedStyle(img).objectFit!=='cover',ios=window.CSS&&CSS.supports('-webkit-touch-callout','none'),touch=matchMedia('(hover:none)').matches;
 const add=(t,c)=>{const e=document.createElement(t);e.className=c;return e},put=(e,x,y,w,h)=>Object.assign(e.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
-const fx=add('div','fx'),heart=add('img','love'),off=[1,2,3].map(i=>{const e=add('i','off');e.style.backgroundImage=`url(assets/wall-b-off-${i}.webp)`;return e});
+const fx=add('div','fx'),heart=add('img','love'),off=[1,2,3].map(i=>{const e=add('i','off');e.style.backgroundImage=`url(assets/wall-c-off-${i}.webp)`;return e});
 fx.setAttribute('aria-hidden','true');heart.alt='';fx.append(heart,...off);wall.append(fx);put(heart,...HEART);
 /* where the picture lies in the card */
 const size=()=>{const cw=wall.clientWidth,ch=wall.clientHeight;let S;if(upright()){S=cw/2620;Object.assign(fx.style,{left:-PX*S+'px',top:-PY*S+'px'})}else{S=Math.max(cw/W,ch/(H+UP));Object.assign(fx.style,{left:'0px',top:(ch-(H+UP)*S)*.46+UP*S+'px'})}fx.style.width=W*S+'px';fx.style.height=H*S+'px'};
