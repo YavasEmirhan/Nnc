@@ -46,6 +46,7 @@ Every word in Services leads to a page of its own: a few words, a film of about 
 
 - `python3 pages.py` writes all five. The texts are in that file, the menu, footer, form and music drawer are taken from `index.html`. Run it after every change to one of these, and after a new version number in `index.html`.
 - `assets/concept-<service>*.mp4` the films, loops without sound that start and end on one plain color. `-s` 720p, `-tall` 4:5 for phones, the pictures of the same name are for visitors who asked for less motion. `assets/share-c-<service>.jpg` is the picture for a shared link.
+- A weak line starts with the 720p file. While it plays, the 1080p file is fetched and takes over at the start of the next loop (`assets/about.js`, the film in About does the same).
 - They are concept films. No client work is in them, the bakery, the café, the flower shop and the kitchen do not exist, and every phone is an iPhone.
 - Music goes on from page to page.
 
