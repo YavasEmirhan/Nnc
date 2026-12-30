@@ -9,7 +9,7 @@ const time=s=>isFinite(s)&&s>=0?Math.floor(s/60)+':'+String(Math.floor(s%60)).pa
 const set=o=>{if(o===open)return;open=o;root.classList.add('sliding');root.classList.toggle('listening',o);deck.inert=!o;tab.setAttribute('aria-expanded',o);tab.setAttribute('aria-label',o?'Close the music player':'Open the music player');clearTimeout(set.t);set.t=setTimeout(()=>root.classList.remove('sliding'),700);
  if(o){came=document.activeElement;tone();ready.then(()=>open&&play.focus({preventScroll:true}))}else if(deck.contains(document.activeElement)||document.activeElement===document.body)came&&came!==document.body?came.focus({preventScroll:true}):document.activeElement.blur()};
 tab.addEventListener('click',()=>set(!open));$('.shut').addEventListener('click',()=>set(false));
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target!==bar||e.target.isContentEditable)return;
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target!==bar||e.target.isContentEditable)return;
  if((e.key==='m'||e.key==='M')&&!e.repeat)set(!open);else if(e.key==='Escape'&&open){e.stopPropagation();set(false)}
  else if(open&&e.target!==bar&&deck.contains(e.target)&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();skip(e.key==='ArrowRight'?10:-10)}},true);
 /* the large film of the opening needs the whole window */

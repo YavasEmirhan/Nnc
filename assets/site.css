@@ -218,3 +218,44 @@ main:has(.film.open)~.tab{opacity:0;pointer-events:none}.tab{transition:opacity 
 @media(max-width:480px){:root{--dw:min(330px,100vw - 48px)}.deck{padding:14px 20px 0 22px}.tab{top:49%;width:32px;height:46px}}
 @media(max-height:560px){.now img{width:60px;height:60px}.now{margin-top:2px}.clock{margin-top:10px}.keys{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.sliding main,.sliding .tab.tab{transition:none}.playing .tab i,.now.turn img,.now.turn p{animation:none}}
+
+/* ---------- "Start a project": a sheet of the same paper over the page, which goes out of focus behind it (talk.js) ---------- */
+.talk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(12px,3vh,40px) 12px;border:0;background:none;color:var(--ink);overflow-y:auto;overscroll-behavior:contain;opacity:0;transition:opacity .28s,overlay .28s allow-discrete,display .28s allow-discrete}
+.talk[open]{display:grid;opacity:1}
+.talk::backdrop{background:rgba(7,23,38,.4);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;transition:opacity .28s,overlay .28s allow-discrete,display .28s allow-discrete}
+.talk[open]::backdrop{opacity:1}
+.sheet{outline:0;position:relative;isolation:isolate;margin:auto;width:min(720px,100%);padding:clamp(20px,2.6vw,34px) clamp(20px,3.4vw,46px) clamp(22px,2.6vw,36px);border-radius:clamp(16px,1.7vw,26px);background:url(paper-l.webp) 50% 0/640px var(--sail);background-blend-mode:multiply;box-shadow:0 34px 90px -20px rgba(3,12,22,.7);transform:translateY(26px) scale(.985);transition:transform .5s var(--ease)}
+.talk[open] .sheet{transform:none}
+@starting-style{.talk[open],.talk[open]::backdrop{opacity:0}.talk[open] .sheet{transform:translateY(26px) scale(.985)}}
+.talk-top{display:flex;justify-content:space-between;align-items:center}.talk-top h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.1}.talk-top .shut{align-self:auto}
+.talk .shut{--row:rgba(7,23,38,.085)}
+.talk fieldset{border:0;min-width:0}.talk legend,.field label{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3;padding:0}
+.talk input,.talk textarea{font:inherit;color:inherit}
+.talk label input{position:absolute;opacity:0;width:1px;height:1px}
+/* the two ways to start: large words, the chosen one is underlined like the steps of Process */
+.ways{display:flex;flex-wrap:wrap;gap:0 clamp(20px,3.6vw,38px);margin-top:clamp(18px,3vh,30px)}.ways legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ways label{position:relative;cursor:pointer}.ways span{display:block;font-size:clamp(34px,6.6vw,54px);font-weight:650;letter-spacing:-.045em;line-height:1.02;padding-top:.08em;color:rgba(7,23,38,.36);transition:color .3s}
+.ways span::after,.m3 .word::after{content:"";display:block;height:.095em;margin-top:.02em;background:var(--gold);clip-path:polygon(0 0,100% 30%,100% 70%,0 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.ways label:hover span{color:rgba(7,23,38,.62)}.ways input:checked+span{color:var(--navy)}.ways input:checked+span::after{transform:none}
+.lead-in{margin-top:12px;font-size:18px;line-height:1.35;text-wrap:pretty}
+.talk [data-for]{display:none}.talk .meet [data-for=meet],.talk .write [data-for=write]{display:revert}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:clamp(18px,3vh,28px)}
+.field input,.field textarea{display:block;width:100%;padding:7px 0 5px;border:0;border-bottom:2px solid rgba(7,23,38,.28);border-radius:0;background:none;font-size:21px;line-height:1.35;letter-spacing:-.015em;outline:0;transition:border-color .2s}
+.field textarea{resize:none;field-sizing:content;min-height:42px;max-height:9.2em}.write .field textarea{min-height:104px}
+.field input:hover,.field textarea:hover{border-color:rgba(7,23,38,.55)}.field input:focus,.field textarea:focus{border-color:var(--navy);box-shadow:0 2px 0 var(--navy)}
+.field small{font-size:16px;font-weight:500;opacity:.66;margin-left:.3em}
+.talk em{display:block;font-style:normal;font-size:16px;font-weight:600;line-height:1.3;color:#A8321C}.talk em:not(:empty){padding-top:5px}
+.field [aria-invalid=true]{border-color:#A8321C}
+.talk .write .when{display:none}.talk .meet .when{display:flex}.when{flex-wrap:wrap;gap:18px 28px;margin:22px 0}
+.pick div{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.pick label{position:relative;cursor:pointer}
+.pick span{display:grid;place-content:center;min-height:46px;padding:.2em .8em 0;border-radius:8px;background:rgba(7,23,38,.075);font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.15;text-align:center;transition:background .2s,color .2s}
+.days span{padding:.2em .7em 0}.pick b{display:block;font-weight:500;font-size:16px}
+.pick label:hover span{background:rgba(7,23,38,.14)}.pick input:checked+span{background:var(--navy);color:var(--sail)}
+.talk input:focus-visible+span{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
+.write .two+.when+.field,.done .go{margin-top:24px}
+.trap{display:none}
+.talk .go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:26px}.talk .go .btn{min-width:150px;border-radius:0;font-weight:700}.talk .go a:not(.btn){font-weight:700;border-bottom:2px solid;line-height:1.25}.talk .btn[disabled]{opacity:.6;cursor:default}
+.promise{margin-top:16px;font-size:16px;opacity:.72;line-height:1.35}
+.done{padding:clamp(30px,7vh,70px) 0 clamp(16px,4vh,40px);outline:0}.done h3{font-size:clamp(34px,6.6vw,54px);font-weight:650;letter-spacing:-.045em;line-height:1.02;color:var(--navy);text-wrap:balance}.done p{margin-top:16px;font-size:20px;line-height:1.4;max-width:30em;text-wrap:pretty}
+@media(max-width:620px){.talk{padding:12px 8px 8px}.sheet{margin:auto 0 0;padding:18px 18px 22px}.two{grid-template-columns:1fr;gap:16px}.when{gap:16px;margin:18px 0}.talk .go{margin-top:20px}.days span{padding:.2em .58em 0}.pick span{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.talk,.talk::backdrop,.sheet{transition:none;transform:none}}
