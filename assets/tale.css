@@ -15,13 +15,14 @@
 .tale .which{position:absolute;z-index:3;left:var(--pad);top:clamp(92px,12svh,124px);display:flex;align-items:center;gap:.5em;font-size:clamp(18px,1.28vw,23px);font-weight:600;letter-spacing:-.02em;line-height:1}
 .tale+.last .about,.ways+.last .about{padding-top:0}.js .tale+.last,.js .ways+.last{margin-top:0;box-shadow:none}
 .tale+.last .five,.ways+.last .five{padding-top:clamp(44px,8svh,96px)}.tale+.last .five ul,.ways+.last .five ul{display:flex;flex-wrap:wrap;gap:.1em .9em}.tale+.last .note,.ways+.last .note{margin:clamp(22px,4svh,44px) 0 clamp(8px,2svh,24px)}
-@media(max-width:860px),(max-aspect-ratio:4/5){
- /* upright windows: the picture above, the words below it */
+@media(max-width:860px),(max-aspect-ratio:7/5){
+ /* upright and square windows: the picture above, the words below it */
  .tale .sight{inset:0 0 auto;height:66%}.tale .sight>*{object-position:var(--tall,50%) 50%}
  .tale-pin::after{background:linear-gradient(0deg,#050F1A 34%,rgba(5,15,26,.72) 46%,transparent 62%),linear-gradient(180deg,rgba(5,15,26,.6),transparent 15%)}
  .tale .told{width:auto;right:var(--pad);--foot:66px;bottom:calc(var(--foot) + 18px)}.tale h1,.tale h2{font-size:min(11.4vw,6.4svh)}.tale .told p{margin-top:12px;font-size:18px}.tale .told ul{margin-top:12px;font-size:17px;line-height:1.34}
- .tale .way .btn{display:none}.tale .way{font-size:18px;bottom:20px}.tale .which{top:84px}
+ .tale .way{font-size:18px;bottom:20px}.tale .which{top:84px}
 }
+@media(max-width:860px){.tale .way .btn{display:none}}
 html:not(.js) .tale,html:not(.js) .tale-pin{height:auto;position:relative}html:not(.js) .tale .told{position:relative;opacity:1;visibility:visible;padding:16svh var(--pad) 0;left:0;bottom:0}html:not(.js) .tale .sight:first-child{visibility:visible;height:100svh}html:not(.js) .tale .way{position:static;padding-left:var(--pad)!important;padding:60px 0 0}
 /* ---- the other look: large words, a pair of pictures beside them ---- */
 .ways{--fs:clamp(48px,min(8vw,9.7svh),138px)!important}
