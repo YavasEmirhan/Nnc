@@ -60,3 +60,4 @@ body:has(.film.open) :is(.mi,.mk,.mr){opacity:0;pointer-events:none}
 @media(max-width:500px){.pick{font-size:16px;bottom:10px}.pick a{padding:.72em .7em .56em}}
 .bar p{transition:opacity .3s}@media(min-width:941px){body:has(.mi.go) :is(.svc,.work,.proc,.about,.coat) .bar p{opacity:.12}}
 .mk>button:focus-visible{outline-color:var(--gold);outline-offset:0;border-radius:10px}
+@media(min-width:2000px){.mi,.mi .shut-i,.mi ul{height:62px}.mi{border-radius:31px}.mi,.mi .shut-i{font-size:23px}.mi .shut-i{padding:0 25px}.mi .shut-i svg{width:22px;height:22px}.mi .glow{height:50px;border-radius:25px}}
