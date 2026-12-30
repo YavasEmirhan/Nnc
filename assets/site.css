@@ -129,34 +129,37 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
  .orbit{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:34px;padding:calc(100svh + 40px) var(--pad) 70px}.orbit>li{position:static;width:auto}.orbit button,.orbit ul{position:static;transform:none;text-align:left;padding:0}.orbit ul{margin-top:10px}}
 
 /* ---------- about: back on paper. The sheet slides over the lighthouse, which stays where it is ---------- */
-.about{position:relative;z-index:2;display:flex;flex-direction:column;min-height:70vh;min-height:70svh;color:var(--navy);padding:0 var(--pad) clamp(48px,min(6vw,7.4svh),100px);background:url(paper-l.webp) 50% 0/640px,url(sheet-c.webp) 100% 0/100% auto no-repeat var(--sail);background-blend-mode:multiply,normal}
+.about{position:relative;z-index:2;display:flex;flex-direction:column;color:var(--navy);padding:0 var(--pad) clamp(48px,min(6vw,7.4svh),100px)}
+/* About and the footer lie on the same sheet */
+.last{position:relative;z-index:2;padding-bottom:var(--pad);background:url(paper-l.webp) 50% 0/640px,url(sheet-c.webp) 100% 0/100% auto no-repeat var(--sail);background-blend-mode:multiply,normal}
 .js .last{margin-top:-100vh;margin-top:-100svh}
-.js .about{box-shadow:0 -2vw 5vw rgba(3,12,22,.45)}
+.js .last{box-shadow:0 -2vw 5vw rgba(3,12,22,.45)}
 .about .bar{padding-top:clamp(24px,3.6svh,40px);color:var(--ink)}
 .vow{max-width:21.4em;margin:clamp(48px,min(7.4vw,8.6svh),124px) 0 clamp(34px,min(4.4vw,5.6svh),76px);font-size:clamp(31px,3.95vw,76px);font-weight:650;line-height:1.07;letter-spacing:-.035em;text-wrap:pretty}
 .vow span{display:block}
 .tour{position:relative;width:min(100%,86vw,98vh);width:min(100%,86vw,98svh);aspect-ratio:16/9;overflow:hidden;border-radius:clamp(10px,1.15vw,22px);background:var(--gold)}
 .tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media(max-width:760px),(max-aspect-ratio:4/5){.about{background-size:640px,auto 960px;background-position:50% 0,right -190px top 0}.tour{width:100%;aspect-ratio:4/5}.vow{max-width:none}}
-@media(prefers-reduced-motion:reduce){.js .last{margin-top:0}.js .about{box-shadow:none}}
+@media(max-width:760px),(max-aspect-ratio:4/5){.last{background-size:640px,auto 960px;background-position:50% 0,right -190px top 0}.tour{width:100%;aspect-ratio:4/5}.vow{max-width:none}}
+@media(prefers-reduced-motion:reduce){.js .last{margin-top:0;box-shadow:none}}
 
-/* ---------- the footer: the lower half of the last screen. A ship at night with our name on her bow; the words stand in the sky beside her. The sheet of About is lifted off it like it was laid down ---------- */
-.last{position:relative}
-.shore{position:sticky;bottom:0;z-index:1;height:50vh;height:50svh;min-height:400px;overflow:hidden;color:var(--sail);background:#071a33;isolation:isolate}
-.ship{position:absolute;inset:0;z-index:-1}.ship img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 46%}
-.shore .bar{position:relative;padding:clamp(22px,3.4svh,38px) var(--pad) 0;text-shadow:0 0 12px rgba(3,12,22,.85),0 0 3px rgba(3,12,22,.6)}
-.hail{position:absolute;left:63%;right:var(--pad);top:clamp(84px,24%,190px)}
-.call{font-size:clamp(28px,min(2.9vw,6.4svh),62px);font-weight:650;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
-.reach{display:grid;justify-items:start;gap:clamp(8px,1.5svh,16px);margin-top:clamp(16px,3svh,34px);font-weight:650;font-size:clamp(17px,1.2vw,21px);line-height:1.3;text-shadow:0 0 10px rgba(3,12,22,.8)}
-.reach p{display:flex;flex-wrap:wrap;gap:4px clamp(18px,1.7vw,30px)}.reach .btn{margin-bottom:.35em;text-shadow:none}
+/* ---------- the footer: a large card on the same sheet as About, half a window high. Our name painted on a brick wall under three lamps (wall.js switches them and brings the heart) ---------- */
+.shore{--ch:max(50vh,400px);--ch:max(50svh,400px);position:relative;z-index:1;height:var(--ch);margin:0 var(--pad);border-radius:clamp(20px,2.3vw,44px);overflow:hidden;color:var(--sail);background:#050c18;isolation:isolate;box-shadow:0 1.4vw 3vw -.4vw rgba(7,23,38,.42),0 .3vw .8vw rgba(7,23,38,.2)}
+.js .shore.live{transform:translateY(9vh) scale(.955);transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.22,1,.3,1)}.js .shore.in{transform:none}
+.wall,.wall img{position:absolute;inset:0;width:100%;height:100%}.wall{z-index:-1;overflow:hidden}.wall img{object-fit:cover;object-position:0 20%}
+.fx{position:absolute;pointer-events:none}.off{position:absolute;inset:0;background-size:100% 100%;mix-blend-mode:multiply;transition:opacity 55ms linear}.love,.shade{position:absolute}
+.shore .bar{position:relative;padding:clamp(20px,3svh,34px) clamp(20px,2.2vw,44px) 0;text-shadow:0 0 10px rgba(3,8,16,.85)}
+/* the words begin where the heart ends: 57% of the width of the picture */
+.hail{position:absolute;left:max(59%,var(--ch)*1.2);right:clamp(20px,2.2vw,44px);top:clamp(80px,25%,190px)}
+.call{font-size:clamp(27px,min(2.8vw,6.2svh),60px);font-weight:650;line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+.reach{display:grid;justify-items:start;gap:clamp(8px,1.5svh,16px);margin-top:clamp(16px,3svh,34px);font-weight:650;font-size:clamp(17px,1.2vw,21px);line-height:1.3}
+.reach p{display:flex;flex-wrap:wrap;gap:4px clamp(18px,1.7vw,30px)}.reach .btn{margin-bottom:.35em}
 .shore .btn{background:var(--gold);color:var(--ink)}.shore .btn:hover{background:var(--sail)}
 .reach p a{padding-top:.2em;border-bottom:2px solid transparent;transition:border-color .25s}.reach p a:hover{border-color:var(--gold)}
 .shore :focus-visible{outline-color:var(--gold)}
-.fine{position:absolute;right:var(--pad);bottom:clamp(12px,2.2svh,24px);font-weight:600;font-size:16px;text-shadow:0 0 10px rgba(3,12,22,.9)}
-@media(max-width:760px),(max-aspect-ratio:9/10){.shore{height:auto;min-height:max(50svh,540px);display:flex;flex-direction:column}
- .hail{position:relative;left:auto;right:auto;top:auto;padding:26px var(--pad) 0}.call{font-size:clamp(31px,8.6vw,60px)}
- .hail{padding-bottom:calc(39vw + 30px)}.ship img{position:absolute;left:0;bottom:0;height:auto}.shore{background:#001127}.fine{right:auto;left:var(--pad)}}
-@media(prefers-reduced-motion:reduce){.shore{position:relative}}
+.fine{position:absolute;right:clamp(20px,2.2vw,44px);bottom:clamp(14px,2.2svh,26px);font-weight:600;font-size:16px}
+@media(max-width:760px),(max-aspect-ratio:9/10){.shore{height:auto;min-height:50svh;margin:0 12px}.last{padding-bottom:12px}.wall img{height:auto;object-fit:fill}
+ .shore .bar{position:absolute;left:0;right:0;top:0;padding:20px 20px 0}.hail{position:relative;left:auto;right:auto;top:auto;padding:calc((100vw - 24px)*.6) 20px 74px}.call{font-size:clamp(30px,8.2vw,58px)}.fine{right:auto;left:20px;bottom:20px}}
+@media(prefers-reduced-motion:reduce){.js .shore.live{transform:none;transition:none}}
 
 /* ---------- the music player: a drawer behind the page. The page slides aside, the drawer wears the same ground as the section on screen ---------- */
 :root{--dw:clamp(300px,25vw,380px)}

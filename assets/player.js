@@ -18,7 +18,7 @@ if(matchMedia('(hover:hover)').matches){setTimeout(()=>{if(!open&&scrollY<innerH
 /* the drawer has no color of its own: it wears the ground of the section that is on screen */
 const parts=[...page.querySelectorAll('.hero,.svc,.work,.proc,.about,.shore')],light=root.classList.contains('light');let worn='';
 const tone=()=>{const y=innerHeight*.5;let hit=null;for(const p of parts){const r=p.getBoundingClientRect();if(r.top<=y&&r.bottom>y){hit=p;if(p.className.includes('about'))break}}
- if(!hit)return;const k=hit.matches('.hero,.about')||light&&hit.matches('.svc,.work')?'paper':hit.matches('.svc,.work')?'navy':'night';if(k!==worn){worn=k;deck.dataset.on=k}};
+ if(!hit)return;const k=hit.matches('.hero,.about,.shore')||light&&hit.matches('.svc,.work')?'paper':hit.matches('.svc,.work')?'navy':'night';if(k!==worn){worn=k;deck.dataset.on=k}};
 let queued=0;addEventListener('scroll',()=>{if(open&&!queued)queued=requestAnimationFrame(()=>{queued=0;tone()})},{passive:true});
 /* ---------- the music */
 const paint=()=>{const d=length(),t=held?bar.value/1000*d:audio.currentTime||0;if(!held)bar.value=d?t/d*1000:0;bar.style.setProperty('--p',(d?t/d*100:0)+'%');a0.textContent=time(t);a1.textContent=time(d);bar.setAttribute('aria-valuetext',time(t)+' of '+time(d))};
