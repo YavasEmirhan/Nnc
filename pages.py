@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the five service pages. Run it after a change to index.html or to the texts below:  python3 pages.py
+"""Writes the six service pages. Run it after a change to index.html or to the texts below:  python3 pages.py
 Menu, footer, form and music drawer are taken from index.html, so they are the same everywhere."""
 import html, json, re
 # rows: picture (assets/row-NAME.webp and the smaller -m), w wide or t tall, which part stays in sight in a narrow frame (0 left, 1 right),
@@ -46,6 +46,16 @@ P = [
    ('tab', 't', .5, 'Integrations', 'Forms and orders go straight into your CRM and your shop system.', 'An order arrives on a tablet in a bakery', 'row-tab', ''),
    ('door', 'w', .84, 'Analytics', 'You see where people come from and where they leave, so the next change is not a guess.', 'A man opens the door of a shop with bright windows'),
    ('ads', 't', .5, 'Meta ads', 'Audience, lead campaigns and ad copy, watched and adjusted while they run.', 'A man on a platform looks at his phone')]),
+ dict(file='business-connections', name='Business Connections', say='Connect your ideas. Create new opportunities.',
+  title='Business connections in Chicago', about='We connect you with the right business partners, production companies, advertising agencies and industry professionals.',
+  lead=('Have a project in mind, a business idea, or an opportunity you’d like to bring to life?',
+   'We help you connect with the right business partners, production companies, advertising agencies, and industry professionals. At Navy Night, we turn ideas into opportunities by building meaningful connections and helping you find the right people to move your projects forward.'),
+  rows=[('connect-1', 'w', .5, 'Production Connections', 'Introductions to film, TV, video and production companies.', 'Two producers talk on a film set at night beside a large warm lamp'),
+   ('connect-2', 't', .5, 'Advertising & Marketing', 'Ad agencies, marketing teams and partners for a shared campaign.', 'Four people sort prints and blank cards on a table under one lamp'),
+   ('connect-3', 'w', .45, 'Business Partnerships', 'Commercial partners and strategic alliances.', 'Two people in dark coats shake hands at a window in the evening'),
+   ('connect-4', 't', .5, 'Creative Collaborations', 'Designers, content creators, directors and other creative professionals.', 'A director and a designer look at strips of film on a light table'),
+   ('connect-5', 'w', .52, 'Project Development', 'Still only an idea? We help you shape it and find the right resources.', 'Two people over a small notebook with the sketch of a building'),
+   ('connect-6', 't', .5, 'Professional Networking', 'The people and companies in your industry you have been trying to reach.', 'People talk on a roof terrace in the evening, the lights of the city behind them')]),
 ]
 SIZE = {'w': (1.7778, 2880, 1600, '(max-width:860px) 58vh, 104vh'), 't': (.75, 1536, 900, '(max-width:860px) 44vh, 44vh')}
 FULL = {'form': 1200, 'tab': 1140}
@@ -77,6 +87,7 @@ for p in P:
     row = ''.join(picture(i, *x) for i, x in enumerate(p['rows']))
     says = ''.join(f'<div{" class=on" if i == 0 else ""}><h2>{e(x[3])}</h2><p>{e(x[4])}</p></div>' for i, x in enumerate(p['rows']))
     five = ''.join(f'<li><a{" class=\"on\" aria-current=\"page\"" if q is p else ""} href="{q["file"]}.html">{q["name"]}</a></li>' for q in P)
+    lead = f'<div class="lead-of"><p>{e(p["lead"][0])}</p><p>{e(p["lead"][1])}</p></div>\n' if 'lead' in p else ''
     js = ''.join(f'<script src="assets/{n}.js?v={v}"></script>' for n in ('row', 'wall', 'player', 'talk', 'nav'))
     open(p['file'] + '.html', 'w', encoding='utf-8').write(f"""<!doctype html>
 <!-- written by pages.py, change the texts there -->
@@ -96,7 +107,7 @@ for p in P:
 <main><div class="last calm"><section class="about craft"><div class="scene"><header><h1>{e(p['name'])}</h1><p>{e(p['say'])}</p></header>
 <ul class="row" aria-label="What {e(p['name'])} covers">{row}</ul>
 <div class="told-of">{says}</div></div>
-<div class="foot-of"><nav class="five" aria-label="All services"><ul>{five}</ul></nav><p class="note">{e(p.get('note', 'Concept images.'))}</p></div>
+{lead}<div class="foot-of"><nav class="five" aria-label="All services"><ul>{five}</ul></nav><p class="note">{e(p.get('note', 'Concept images.'))}</p></div>
 </section>
 {foot}</div></main>
 {rest}

@@ -27,7 +27,7 @@ const lay=()=>{const phone=step.matches,W=stage.clientWidth,fs=parseFloat(getCom
  spots=R.map((r,i)=>{const [a,z]=duo.map(c=>c.shape[i]);if(phone){/* side by side above the words */
    let A=[a,z].map(q=>[Math.sqrt(q),1/Math.sqrt(q)]);const k=Math.min(W*.9/(A[0][0]+A[1][0]),top0*.96/Math.max(A[0][1],A[1][1]));A=A.map(q=>q.map(v=>v*k));const gap=W*.035,l=(W-A[0][0]-A[1][0]-gap)/2;
    return[[l+A[0][0]/2,top0*.49,...A[0]],[W-l-A[1][0]/2,top0*.53,...A[1]]]}
-  return[-1,1].map((s,j)=>{const q=[a,z][j];let w=fs*3.15*Math.sqrt(q),h=w/q,x,y;for(let n=0;n<3;n++){/* clear of the word itself and of longer neighbours the print would touch; if the side is narrow it gets smaller, never cut */
+  return[-1,1].map((s,j)=>{const q=[a,z][j];let w=fs*3.75*Math.sqrt(q),h=w/q,x,y;for(let n=0;n<3;n++){/* clear of the word itself and of longer neighbours the print would touch; if the side is narrow it gets smaller, never cut */
    y=cl(r.y+s*h*.05,h*.5,Math.max(h*.5,H-h*.5));const reach=Math.max(...R.filter(o=>Math.abs(o.y-y)<h/2+o.h*.36).map(o=>o.w)),room=Math.min(r.x,W-r.x)-reach-W*.014-h*.055,k=Math.min(1,Math.max(.45,(room+W*.012)/w));w*=k;h*=k;x=r.x+s*(reach+W*.014+h*.055+w/2)}return[x,y,w,h]})});place(true)};
 const show=i=>{duo.forEach(c=>{const v=c.pics[i];v.style.zIndex=++top;if(!calm)v.animate([{opacity:0,transform:'scale(1.07)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.23,1,.32,1)'});c.pics.forEach((q,k)=>roll(q,near&&k===i))})};
 const pick=i=>{if(i===now)return;const first=now<0;now=i;words.forEach((w,k)=>w.classList.toggle('on',k===i));notes.forEach((n,k)=>n.classList.toggle('on',k===i));show(i);place(first);if(step.matches&&!first)duo.forEach(c=>{c.y.v-=150;c.x.v+=c.side*60})};
