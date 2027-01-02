@@ -17,7 +17,7 @@ const shine=(a,now)=>{const l=logo.querySelector('svg').getBoundingClientRect(),
  ray.style.cssText=`left:${x-o.left}px;top:${y-o.top+all.scrollTop}px;--t:${t.toFixed(2)}deg;--r:${(r+w.width*.9).toFixed(0)}px;--a:${Math.min(17,Math.max(3.4,Math.atan2(Math.max(w.height*.62,w.width*.5*Math.abs(Math.sin(t*Math.PI/180))),r)*180/Math.PI)).toFixed(2)}deg`+(now?';transition:none':'')};
 const mine=()=>words.find(a=>a.classList.contains('on'))||words[0];
 const lit=()=>{const a=ul.querySelector('a:hover')||ul.querySelector('a:focus-visible')||mine();if(all.open)shine(a)};
-key.addEventListener('click',()=>{all.showModal();root.style.overflow='hidden';key.setAttribute('aria-expanded','true');shine(words[0],true);ray.offsetWidth;requestAnimationFrame(lit);end.focus({preventScroll:true})});
+all.tabIndex=-1;all.style.outline='0';key.addEventListener('click',e=>{all.showModal();root.style.overflow='hidden';key.setAttribute('aria-expanded','true');shine(words[0],true);ray.offsetWidth;requestAnimationFrame(lit);/* only who came by keyboard gets the ring round the key */(e.detail?all:end).focus({preventScroll:true})});
 end.addEventListener('click',()=>all.close());all.addEventListener('close',()=>{root.style.overflow='';key.setAttribute('aria-expanded','false')});all.addEventListener('click',e=>{if(e.target===all)all.close()});
 key.setAttribute('aria-expanded','false');words.forEach(a=>{a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')shine(a)});a.addEventListener('focus',lit)});ul.addEventListener('pointerleave',()=>setTimeout(lit,30));addEventListener('resize',()=>{if(all.open)shine(mine(),true)});
 /* the footer carries the words once more, there the menu above has already gone */
